@@ -42,5 +42,26 @@ var AIDE = [
     texte: ['Dans « Sauvegardes », touchez « Restaurer » et retapez le nom du salon. Une copie de l’état actuel est faite juste avant.',
       'In “Backups”, tap “Restore” and type the salon name again. A copy of the current data is made just before.',
       'في « النسخ الاحتياطية » اضغط على « استرجاع » وأعد كتابة اسم الصالون. تُحفظ نسخة من الوضع الحالي قبل ذلك.'] }
+,
+  { id: 'rendez-vous', audience: 'utilisateur',
+    titre: ['Comment prendre un rendez-vous ?', 'How do I book an appointment?', 'كيف أسجّل موعدا؟'],
+    texte: ['Dans « Agenda », touchez « Nouveau rendez-vous », choisissez la cliente, les prestations, l’employée, la date et l’heure.',
+      'In “Calendar”, tap “New appointment”, then choose the client, services, staff member, date and time.',
+      'في « المواعيد » اضغط على « موعد جديد » ثم اختر الزبونة والخدمات والموظفة والتاريخ والساعة.'] },
+  { id: 'conflits', audience: 'utilisateur',
+    titre: ['Pourquoi un créneau est-il refusé ?', 'Why is a time slot refused?', 'لماذا يُرفض توقيت ما؟'],
+    texte: ['L’employée ou le poste est déjà pris. Pendant un temps de pose, l’employée redevient libre mais le poste reste occupé.',
+      'The staff member or station is already booked. During processing time the person is free but the station stays taken.',
+      'الموظفة أو المكان محجوز من قبل. خلال وقت التثبيت تكون الموظفة متفرغة لكن المكان يبقى مشغولا.'] },
+  { id: 'rappels', audience: 'utilisateur',
+    titre: ['Comment rappeler un rendez-vous à une cliente ?', 'How do I remind a client of an appointment?', 'كيف أذكّر الزبونة بموعدها؟'],
+    texte: ['Si la cliente accepte les rappels, l’agenda propose un message WhatsApp déjà rédigé ou un e-mail. Vous décidez de l’envoi.',
+      'If the client agrees to reminders, the calendar offers a ready-written WhatsApp message or an e-mail. You choose to send it.',
+      'إذا وافقت الزبونة على التذكير يقترح عليك الجدول رسالة واتساب جاهزة أو بريدا إلكترونيا. أنت من يقرر الإرسال.'] },
+  { id: 'prestations', audience: 'responsable',
+    titre: ['Comment créer mes prestations et mes postes ?', 'How do I create services and stations?', 'كيف أنشئ الخدمات وأماكن العمل؟'],
+    texte: ['Dans « Prestations », saisissez le nom, la catégorie, la durée et, si besoin, le temps de pose et le prix. Ajoutez ensuite vos postes.',
+      'In “Services”, enter the name, category, duration and, if needed, processing time and price. Then add your stations.',
+      'في « الخدمات » أدخل الاسم والفئة والمدة وعند الحاجة وقت التثبيت والسعر. ثم أضف أماكن العمل.'] }
 ];
 if (typeof module !== 'undefined') module.exports = AIDE;

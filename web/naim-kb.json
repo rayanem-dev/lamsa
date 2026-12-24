@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "appli": "lamsa",
- "version": "2026.12.24.2",
+ "version": "2026.12.24.3",
  "passages": [
   {
    "id": "connexion",
@@ -193,6 +193,102 @@
    "titre": "كيف أسترجع نسخة احتياطية؟",
    "texte": "في « النسخ الاحتياطية » اضغط على « استرجاع » وأعد كتابة اسم الصالون. تُحفظ نسخة من الوضع الحالي قبل ذلك.",
    "url": "#aide/restaurer",
+   "audience": "responsable"
+  },
+  {
+   "id": "rendez-vous",
+   "langue": "fr",
+   "titre": "Comment prendre un rendez-vous ?",
+   "texte": "Dans « Agenda », touchez « Nouveau rendez-vous », choisissez la cliente, les prestations, l’employée, la date et l’heure.",
+   "url": "#aide/rendez-vous",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "rendez-vous",
+   "langue": "en",
+   "titre": "How do I book an appointment?",
+   "texte": "In “Calendar”, tap “New appointment”, then choose the client, services, staff member, date and time.",
+   "url": "#aide/rendez-vous",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "rendez-vous",
+   "langue": "ar",
+   "titre": "كيف أسجّل موعدا؟",
+   "texte": "في « المواعيد » اضغط على « موعد جديد » ثم اختر الزبونة والخدمات والموظفة والتاريخ والساعة.",
+   "url": "#aide/rendez-vous",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "conflits",
+   "langue": "fr",
+   "titre": "Pourquoi un créneau est-il refusé ?",
+   "texte": "L’employée ou le poste est déjà pris. Pendant un temps de pose, l’employée redevient libre mais le poste reste occupé.",
+   "url": "#aide/conflits",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "conflits",
+   "langue": "en",
+   "titre": "Why is a time slot refused?",
+   "texte": "The staff member or station is already booked. During processing time the person is free but the station stays taken.",
+   "url": "#aide/conflits",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "conflits",
+   "langue": "ar",
+   "titre": "لماذا يُرفض توقيت ما؟",
+   "texte": "الموظفة أو المكان محجوز من قبل. خلال وقت التثبيت تكون الموظفة متفرغة لكن المكان يبقى مشغولا.",
+   "url": "#aide/conflits",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "rappels",
+   "langue": "fr",
+   "titre": "Comment rappeler un rendez-vous à une cliente ?",
+   "texte": "Si la cliente accepte les rappels, l’agenda propose un message WhatsApp déjà rédigé ou un e-mail. Vous décidez de l’envoi.",
+   "url": "#aide/rappels",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "rappels",
+   "langue": "en",
+   "titre": "How do I remind a client of an appointment?",
+   "texte": "If the client agrees to reminders, the calendar offers a ready-written WhatsApp message or an e-mail. You choose to send it.",
+   "url": "#aide/rappels",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "rappels",
+   "langue": "ar",
+   "titre": "كيف أذكّر الزبونة بموعدها؟",
+   "texte": "إذا وافقت الزبونة على التذكير يقترح عليك الجدول رسالة واتساب جاهزة أو بريدا إلكترونيا. أنت من يقرر الإرسال.",
+   "url": "#aide/rappels",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "prestations",
+   "langue": "fr",
+   "titre": "Comment créer mes prestations et mes postes ?",
+   "texte": "Dans « Prestations », saisissez le nom, la catégorie, la durée et, si besoin, le temps de pose et le prix. Ajoutez ensuite vos postes.",
+   "url": "#aide/prestations",
+   "audience": "responsable"
+  },
+  {
+   "id": "prestations",
+   "langue": "en",
+   "titre": "How do I create services and stations?",
+   "texte": "In “Services”, enter the name, category, duration and, if needed, processing time and price. Then add your stations.",
+   "url": "#aide/prestations",
+   "audience": "responsable"
+  },
+  {
+   "id": "prestations",
+   "langue": "ar",
+   "titre": "كيف أنشئ الخدمات وأماكن العمل؟",
+   "texte": "في « الخدمات » أدخل الاسم والفئة والمدة وعند الحاجة وقت التثبيت والسعر. ثم أضف أماكن العمل.",
+   "url": "#aide/prestations",
    "audience": "responsable"
   }
  ]

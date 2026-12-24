@@ -1,5 +1,5 @@
 'use strict';
-var VERSION = '2026.12.24.2';
+var VERSION = '2026.12.24.3';
 var jeton = localStorage.getItem('lamsa_jeton') || '';
 var moi = null;
 var vue = document.getElementById('vue');
@@ -40,10 +40,7 @@ function formulaireMdp() {
     champ('nouveau', 'nouveau_mdp', { type: 'password', autocomplete: 'new-password' }));
 }
 
-var PAGES = {
-  accueil: function () {
-    vue.replaceChildren(el('h1', null, t('bonjour') + ' ' + moi.utilisateur.nom), el('p', { class: 'carte' }, t('bientot')));
-  },
+Object.assign(PAGES, {
   equipe: function () {
     appeler('equipe_liste').then(function (r) {
       var liste = el('div', { class: 'carte' });
@@ -87,7 +84,7 @@ var PAGES = {
         appeler('deconnexion').catch(ignorer).finally(function () { oublier(); location.hash = ''; rendre(); });
       } }, t('deconnexion')));
   }
-};
+});
 
 function sauvegarderFichier(r) {
   var octets = Uint8Array.from(atob(r.base64), function (c) { return c.charCodeAt(0); });
@@ -170,7 +167,7 @@ function rendre() {
   if (location.hash.indexOf('#invitation=') === 0) return invitation(location.hash.slice(12));
   if (!moi) return connexion();
   if (moi.utilisateur.doit_changer) return vue.replaceChildren(el('p', { class: 'carte' }, t('changer_mdp')), formulaireMdp());
-  var pages = ['accueil'].concat(moi.utilisateur.role === 'gerante' ? ['equipe', 'salon'] : [],
+  var pages = ['accueil', 'agenda', 'clientes', 'prestations'].concat(moi.utilisateur.role === 'gerante' ? ['equipe', 'salon'] : [],
     moi.utilisateur.role === 'gerante' && !moi.salon.demo ? ['sauvegardes'] : [], ['compte']);
   var page = location.hash.slice(1);
   if (pages.indexOf(page) < 0) page = 'accueil';

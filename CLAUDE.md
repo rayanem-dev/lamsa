@@ -17,7 +17,7 @@ Briques de `lib` (basdepage, boutoninstaller, naim, themedynamique, sauvegardes 
 - `web/` est le seul dossier publié. API : `web/api.php` + `web/src/` ; droits vérifiés côté serveur ; le salon est choisi (`Store::useTenant`) avant tout accès.
 - `web/vendor/` : briques de `rayanem-dev/lib` copiées telles quelles, ne pas les modifier.
 - Traductions : `web/js/i18n.js`, `[fr, en, ar]` ; toute erreur du serveur doit y être.
-- Version `AAAA.MM.JJ.n` : `web/version.json`, `web/js/app.js`, `web/js/admin.js`, entrée en tête de `web/nouveautes.json`.
+- Version `AAAA.MM.JJ.n` : `web/version.json`, `web/js/app.js`, `web/js/admin.js`, `android/twa-manifest.json`, entrée en tête de `web/nouveautes.json`.
 - Tests sur une base MySQL / MariaDB de TEST (`LAMSA_DB_DSN`, `LAMSA_DB_USER`, `LAMSA_DB_PASS`, `RAZ` = commande qui la vide) : `sh tests/tout.sh`.
 - Aide : `web/js/aide.js` est la source ; après modification, `node tools/gen-kb.js` (naim-kb.json).
 - Installation : `LAMSA_EDITEUR_MDP=… php web/installer.php <identifiant>`, puis la console `admin.html` crée les salons.

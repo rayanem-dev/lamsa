@@ -25,6 +25,19 @@ final class Api
         'equipe_liste' => [['gerante'], false],
         'equipe_ajouter' => [['gerante'], true],
         'equipe_modifier' => [['gerante'], true],
+        'catalogue' => [self::ROLES, false],
+        'prestation_enregistrer' => [['gerante'], true],
+        'prestation_retirer' => [['gerante'], true],
+        'poste_ajouter' => [['gerante'], true],
+        'poste_retirer' => [['gerante'], true],
+        'clientes_liste' => [self::ROLES, false],
+        'cliente_lire' => [self::ROLES, false],
+        'cliente_enregistrer' => [['gerante', 'reception'], true],
+        'cliente_effacer' => [['gerante'], true],
+        'agenda' => [self::ROLES, false],
+        'rdv_creer' => [['gerante', 'reception'], true],
+        'rdv_statut' => [['gerante', 'reception'], true],
+        'rdv_rappel_email' => [['gerante', 'reception'], true],
         'sauvegardes_liste' => [['gerante'], false],
         'sauvegarde_creer' => [['gerante'], false],
         'sauvegarde_telecharger' => [['gerante'], false],
@@ -54,7 +67,7 @@ final class Api
         if ($ecrit && self::lectureSeule($salon)) throw new Erreur('lecture_seule', 403);
 
         if ($salon['code'] === 'demo' && in_array($action, self::HORS_DEMO, true)) throw new Erreur('demo', 403);
-        $r = self::$action($d, $u, $salon, $empreinte);
+        $r = method_exists(Metier::class, $action) ? Metier::$action($d, $u, $salon) : self::$action($d, $u, $salon, $empreinte);
         if ($ecrit) self::journal($u['identifiant'], $action);
         return $r;
     }

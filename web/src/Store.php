@@ -120,6 +120,21 @@ final class Store
             jeton CHAR(64) PRIMARY KEY, utilisateur INT NOT NULL, expire INT NOT NULL)' . $fin);
         self::q('CREATE TABLE IF NOT EXISTS {t}parametres (cle VARCHAR(40) PRIMARY KEY, valeur TEXT NOT NULL)' . $fin);
         self::q('CREATE TABLE IF NOT EXISTS {t}espaces (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(60) NOT NULL)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}postes (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(60) NOT NULL, espace INT NULL)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}prestations (
+            id INT AUTO_INCREMENT PRIMARY KEY, categorie VARCHAR(20) NOT NULL, nom VARCHAR(80) NOT NULL, duree INT NOT NULL,
+            pose_debut INT NOT NULL DEFAULT 0, pose INT NOT NULL DEFAULT 0, prix INT NULL, actif TINYINT NOT NULL DEFAULT 1)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}clientes (
+            id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL, telephone VARCHAR(30) NOT NULL DEFAULT \'\',
+            email VARCHAR(120) NOT NULL DEFAULT \'\', preferences VARCHAR(500) NOT NULL DEFAULT \'\', allergies VARCHAR(500) NOT NULL DEFAULT \'\',
+            notes VARCHAR(1000) NOT NULL DEFAULT \'\', rappels TINYINT NOT NULL DEFAULT 0, efface TINYINT NOT NULL DEFAULT 0)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}rendezvous (
+            id INT AUTO_INCREMENT PRIMARY KEY, cliente INT NOT NULL, employee INT NOT NULL, poste INT NULL,
+            debut DATETIME NOT NULL, fin DATETIME NOT NULL, statut VARCHAR(10) NOT NULL DEFAULT \'prevu\',
+            note VARCHAR(300) NOT NULL DEFAULT \'\', KEY (debut), KEY (cliente))' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}rdv_lignes (
+            rdv INT NOT NULL, ordre INT NOT NULL, prestation INT NOT NULL, nom VARCHAR(80) NOT NULL, duree INT NOT NULL,
+            pose_debut INT NOT NULL, pose INT NOT NULL, prix INT NULL, PRIMARY KEY (rdv, ordre))' . $fin);
         self::q('CREATE TABLE IF NOT EXISTS {t}journal (
             id INT AUTO_INCREMENT PRIMARY KEY, quand DATETIME NOT NULL, qui VARCHAR(40) NOT NULL, action VARCHAR(40) NOT NULL)' . $fin);
     }

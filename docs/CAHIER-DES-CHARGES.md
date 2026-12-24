@@ -114,7 +114,7 @@ Par salon :
 ## 10. Lots
 
 1. Socle : multisite, connexion, rôles, trois langues, briques `lib`.
-2. Agenda, clientes, prestations.
+2. Agenda, clientes, prestations (livré ; horaires d’ouverture et fermetures à faire).
 3. Caisse, reçus, commissions.
 4. Réservation en ligne, rappels, liste d'attente.
 5. Stock, forfaits, statistiques.

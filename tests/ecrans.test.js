@@ -75,7 +75,7 @@ async function controle(page, ou) {
 
     for (const l of ['fr', 'en', 'ar']) {
       await page.locator(`select:has(option[value="ar"])`).last().selectOption(l);
-      for (const p of ['accueil', 'equipe', 'salon', 'sauvegardes', 'compte', 'aide', 'nouveautes']) {
+      for (const p of ['accueil', 'agenda', 'clientes', 'prestations', 'equipe', 'salon', 'sauvegardes', 'compte', 'aide', 'nouveautes']) {
         await page.evaluate(p => { location.hash = p; }, p);
         await page.waitForTimeout(350);
         assert(await page.locator('#vue > *').count(), p + ' vide');
@@ -86,6 +86,29 @@ async function controle(page, ou) {
       assert((await page.locator('body').innerText()).includes(pied), l + ' : pied de page non traduit');
     }
     assert(await page.locator('.naim-bouton').count(), 'Naïm absent');
+    // parcours métier à l'écran, en français
+    await page.locator(`select:has(option[value="ar"])`).last().selectOption('fr');
+    const aller = async p => { await page.evaluate(p => { location.hash = p; }, p); await page.locator('#vue h1').waitFor(); await page.waitForTimeout(300); };
+    await aller('prestations');
+    const presta = page.locator('#vue form').first();
+    await presta.locator('[name=nom]').fill('Coupe'); await presta.locator('button').click();
+    await page.locator('#vue strong', { hasText: 'Coupe' }).waitFor();
+    await aller('clientes');
+    await page.getByRole('button', { name: 'Nouvelle cliente' }).click();
+    await page.fill('#vue [name=nom]', 'Cliente exemple'); await page.fill('#vue [name=telephone]', '0500000000');
+    await page.check('#vue [name=rappels]'); await page.click('#vue form button');
+    await page.locator('#vue h1', { hasText: 'Cliente exemple' }).waitFor();
+    await controle(page, 'fiche cliente');
+    await aller('agenda');
+    await page.getByRole('button', { name: 'Nouveau rendez-vous' }).click();
+    await page.check('#vue [name=prestation]'); await controle(page, 'nouveau rendez-vous');
+    await page.click('#vue form button');
+    await page.locator('.rdv').waitFor();
+    assert((await page.getAttribute('a.btn', 'href')).startsWith('https://wa.me/213500000000'), 'lien WhatsApp');
+    await controle(page, 'agenda avec un rendez-vous');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; window.scrollTo(0, 0); });
+    await photo('agenda');
+    await page.locator(`select:has(option[value="ar"])`).last().selectOption('ar');
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; location.hash = 'sauvegardes'; });
     await page.waitForTimeout(350);
     await page.locator('#vue .primaire').click();

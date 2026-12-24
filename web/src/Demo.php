@@ -12,12 +12,21 @@ final class Demo
 
         Store::useTenant(['code' => 'demo', 'base' => '']);
         Store::installerSalon();
-        foreach (['sessions', 'utilisateurs', 'parametres', 'espaces', 'journal'] as $t) Store::q('DELETE FROM {t}' . $t);
+        foreach (['sessions', ...AdaptateurLamsa::TABLES] as $t) Store::q('DELETE FROM {t}' . $t);
         $mdp = password_hash('demo', PASSWORD_DEFAULT);
         foreach ([['demo', 'Amina (démo)', 'gerante'], ['demo-reception', 'Sara (démo)', 'reception'], ['demo-employee', 'Lina (démo)', 'employee']] as [$id, $nom, $role]) {
             Store::q('INSERT INTO {t}utilisateurs (identifiant, nom, role, mdp, doit_changer) VALUES (?,?,?,?,0)', [$id, $nom, $role, $mdp]);
         }
         Store::q("INSERT INTO {t}espaces (nom) VALUES ('Espace coiffure'), ('Espace esthétique')");
+        // Aucun prix ni numéro de téléphone : rien qui puisse passer pour réel.
+        Store::q("INSERT INTO {t}prestations (categorie, nom, duree, pose_debut, pose) VALUES
+            ('coiffure', 'Coupe et brushing', 45, 0, 0), ('coiffure', 'Coloration', 90, 30, 30), ('onglerie', 'Manucure', 30, 0, 0)");
+        Store::q("INSERT INTO {t}clientes (nom, allergies) VALUES ('Cliente exemple A', ''), ('Cliente exemple B', 'Ammoniaque')");
+        $emp = (int) Store::q("SELECT id FROM {t}utilisateurs WHERE identifiant='demo-employee'")->fetchColumn();
+        $cli = (int) Store::q('SELECT MIN(id) FROM {t}clientes')->fetchColumn();
+        $p = (int) Store::q('SELECT MIN(id) FROM {t}prestations')->fetchColumn();
+        Store::q('INSERT INTO {t}rendezvous (cliente, employee, debut, fin) VALUES (?,?,?,?)', [$cli, $emp, "$jour 10:00:00", "$jour 10:45:00"]);
+        Store::q("INSERT INTO {t}rdv_lignes VALUES (?, 0, ?, 'Coupe et brushing', 45, 0, 0, NULL)", [Store::dernierId(), $p]);
         Store::ms("REPLACE INTO _ms_salons (code, nom, statut, type, debut, cree) VALUES ('demo', 'Salon de démonstration', 'actif', 'gratuit', ?, NOW())", [$jour]);
     }
 }

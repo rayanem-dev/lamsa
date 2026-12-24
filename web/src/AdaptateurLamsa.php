@@ -5,11 +5,11 @@ declare(strict_types=1);
 final class AdaptateurLamsa implements SauvegardesHote
 {
     /** Tables d'un salon, sauvegardées et restaurées (jamais les sessions). */
-    public const TABLES = ['utilisateurs', 'parametres', 'espaces', 'journal'];
+    public const TABLES = ['utilisateurs', 'parametres', 'espaces', 'journal', 'postes', 'prestations', 'clientes', 'rendezvous', 'rdv_lignes'];
 
     public function application(): string { return 'lamsa'; }
     public function version(): string { return version_app(); }
-    public function schema(): int { return 1; }
+    public function schema(): int { return 2; }
 
     public function espaces(): array
     {
