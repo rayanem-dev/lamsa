@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '..'), lire = f => fs.readFileSync(path.join(R, f), 'utf8');
+const generer = require('../tools/gen-assetlinks.js');
+const t = JSON.parse(lire('android/twa-manifest.json')), v = JSON.parse(lire('web/version.json')).version;
+const [a, m, j, n] = v.split('.').map(Number);
+assert.strictEqual(t.packageId, 'com.jawladev.lamsa');
+assert.strictEqual(t.appVersion, v);
+assert.strictEqual(t.appVersionCode, (a % 100) * 1000000 + m * 10000 + j * 100 + n);
+assert.strictEqual(t.themeColor.toLowerCase(), JSON.parse(lire('web/manifest.json')).theme_color.toLowerCase());
+assert(!/github\.io|raw\.githubusercontent|pompa/i.test(JSON.stringify(t)));
+assert(!fs.readdirSync(path.join(R, 'android')).some(f => /\.(keystore|jks|p12|pfx)$/i.test(f)));
+assert.strictEqual(generer('# vide\n'), null);
+assert.throws(() => generer('AB:CD'));
+assert.strictEqual(generer(Array(32).fill('0a').join(':'))[0].target.package_name, 'com.jawladev.lamsa');
+console.log('Android : tout passe.');

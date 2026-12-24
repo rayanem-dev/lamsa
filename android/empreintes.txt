@@ -1,0 +1,1 @@
+# Empreintes SHA-256 PUBLIQUES des certificats de signature, une par ligne (AB:CD:…). Vide : rien n’est publié.

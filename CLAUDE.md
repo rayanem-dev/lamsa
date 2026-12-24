@@ -18,6 +18,8 @@ Briques de `lib` (basdepage, boutoninstaller, naim, themedynamique, sauvegardes 
 - `web/vendor/` : briques de `rayanem-dev/lib` copiées telles quelles, ne pas les modifier.
 - Traductions : `web/js/i18n.js`, `[fr, en, ar]` ; toute erreur du serveur doit y être.
 - Version `AAAA.MM.JJ.n` : `web/version.json`, `web/js/app.js`, `web/js/admin.js`, entrée en tête de `web/nouveautes.json`.
-- Tests sur une base MySQL / MariaDB de TEST, vide avant chacun (`LAMSA_DB_DSN`, `LAMSA_DB_USER`, `LAMSA_DB_PASS`) : `sh tests/api.sh` puis `node tests/ecrans.test.js`.
+- Tests sur une base MySQL / MariaDB de TEST (`LAMSA_DB_DSN`, `LAMSA_DB_USER`, `LAMSA_DB_PASS`, `RAZ` = commande qui la vide) : `sh tests/tout.sh`.
+- Aide : `web/js/aide.js` est la source ; après modification, `node tools/gen-kb.js` (naim-kb.json).
 - Installation : `LAMSA_EDITEUR_MDP=… php web/installer.php <identifiant>`, puis la console `admin.html` crée les salons.
-- Reste à faire avant « prête pour la vitrine » : `naim` + `naim-kb.json`, routes `/jawla-admin/v1`, sauvegardes, workflow FTPS (et `config.php` sur le serveur), démo.
+- Publication : `.github/workflows/hebergement.yml`, lancement manuel. Android : `android/`.
+- Reste à faire avant « prête pour la vitrine » : mise en ligne (accord et secrets du propriétaire), essai sur l'hébergement, kit commercial.

@@ -1,6 +1,6 @@
 # Lamsa : plan Android (PWA puis TWA)
 
-Le modèle de plan de Pompa n'a pas encore été transmis : ce plan sera aligné dessus à sa réception.
+Aligné sur le modèle de Pompa (`docs/reference/pompa-android/`). La configuration est prête dans `android/` ; rien n'est compilé.
 
 ## Étape 1 : PWA (lot 1, en cours)
 - `manifest.json`, icônes 192 / 512 / maskable, `sw.js` à la racine, bouton « Installer » (`boutoninstaller`).
@@ -9,9 +9,9 @@ Le modèle de plan de Pompa n'a pas encore été transmis : ce plan sera aligné
 ## Étape 2 : TWA (après la mise en ligne sur `https://lamsa.jawladev.com/`)
 Prérequis : site en HTTPS, parcours complet sans erreur, accord du propriétaire.
 
-- Dossier `android/` (comme Siraj), généré avec Bubblewrap.
-- Identifiant proposé : `com.jawladev.lamsa`.
-- `web/.well-known/assetlinks.json` avec l'empreinte du certificat de signature.
+- `android/twa-manifest.json` (Bubblewrap), version alignée sur le site.
+- Identifiant : `com.jawladev.lamsa`.
+- `assetlinks.json` généré au déploiement à partir de `android/empreintes.txt`.
 - La clé de signature reste hors du dépôt (secrets GitHub) ; le propriétaire la garde.
 - Construction de l'APK / AAB par GitHub Actions, déclenchée à la main.
 - Une mise à jour du site ne demande pas de nouvel APK.

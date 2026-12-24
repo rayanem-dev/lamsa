@@ -1,0 +1,62 @@
+name: Publier sur lamsa.jawladev.com (FTPS)
+# Lancement MANUEL uniquement (rien n'est publié sans l'accord du propriétaire).
+# Secrets : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, INSTALL_KEY, JAWLA_ADMIN_KEY, BACKUP_KEY
+# Variable : FTP_DIR (obligatoire, dossier web du sous-domaine).
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: ftp-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier les réglages
+        env:
+          FTP_DIR: ${{ vars.FTP_DIR }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+          JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          for v in FTP_DIR DB_NAME; do [ -n "${!v}" ] || { echo "::error::$v est vide"; exit 1; }; done
+          [ ${#INSTALL_KEY} -ge 16 ] || { echo "::error::INSTALL_KEY : 16 caractères au moins"; exit 1; }
+          [ ${#JAWLA_ADMIN_KEY} -ge 32 ] || { echo "::error::JAWLA_ADMIN_KEY : 32 caractères au moins"; exit 1; }
+          [ ${#BACKUP_KEY} -ge 32 ] || { echo "::error::BACKUP_KEY : 32 caractères au moins"; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Préparer le site
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+          JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          mkdir _site && cp -a web/. _site/
+          rm -rf _site/data _site/src/config.exemple.php
+          node tools/gen-assetlinks.js _site
+          # var_export échappe les valeurs : un secret ne peut pas casser le fichier.
+          php -r 'file_put_contents("_site/src/config.php", "<?php\nreturn " . var_export([
+            "dsn" => "mysql:host=" . (getenv("DB_HOST") ?: "localhost") . ";dbname=" . getenv("DB_NAME") . ";charset=utf8mb4",
+            "user" => getenv("DB_USER"), "pass" => getenv("DB_PASSWORD"), "install_key" => getenv("INSTALL_KEY"),
+            "jawla_admin_key" => getenv("JAWLA_ADMIN_KEY"), "backup_key" => getenv("BACKUP_KEY"),
+            "app_url" => "https://lamsa.jawladev.com", "mail_from" => "lamsa@jawladev.com"], true) . ";\n");'
+      - name: Sauvegarde avant déploiement
+        env:
+          JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
+        run: node tools/sauvegarde-avant.js
+      - name: Envoyer sur l'hébergement
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ftps2.fi.cloudlogin.co
+          protocol: ftps
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./_site/
+          server-dir: ${{ vars.FTP_DIR }}
+          exclude: |
+            data/**
+            themedynamique.json
