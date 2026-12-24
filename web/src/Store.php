@@ -20,6 +20,7 @@ final class Store
             'data_dir' => (string) getenv('LAMSA_DATA_DIR'),
             'app_url' => (string) getenv('LAMSA_APP_URL'),
             'mail_from' => (string) getenv('LAMSA_MAIL_FROM'),
+            'cron_key' => (string) getenv('LAMSA_CRON_KEY'),
             'jawla_admin_http' => (string) getenv('LAMSA_JAWLA_HTTP'), // tests locaux seulement
         ];
     }
@@ -92,6 +93,23 @@ final class Store
         return $d;
     }
 
+    private const SCHEMA = 3;
+
+    /** Met à niveau les tables du salon choisi (salons créés par une version précédente). */
+    public static function migrer(): void
+    {
+        try {
+            if ((int) self::q("SELECT valeur FROM {t}parametres WHERE cle='schema'")->fetchColumn() >= self::SCHEMA) return;
+        } catch (PDOException) { /* tables absentes : créées ci-dessous */ }
+        self::installerSalon();
+        foreach (['{t}rendezvous ADD COLUMN acompte INT NOT NULL DEFAULT 0', '{t}rendezvous ADD COLUMN rappel_envoye DATETIME NULL',
+            '{t}utilisateurs ADD COLUMN taux INT NOT NULL DEFAULT 0'] as $a) {
+            try { self::q('ALTER TABLE ' . $a); }
+            catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; } // colonne déjà là
+        }
+        self::q("REPLACE INTO {t}parametres VALUES ('schema', ?)", [(string) self::SCHEMA]);
+    }
+
     public static function installerCommun(): void
     {
         $fin = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
@@ -135,6 +153,16 @@ final class Store
         self::q('CREATE TABLE IF NOT EXISTS {t}rdv_lignes (
             rdv INT NOT NULL, ordre INT NOT NULL, prestation INT NOT NULL, nom VARCHAR(80) NOT NULL, duree INT NOT NULL,
             pose_debut INT NOT NULL, pose INT NOT NULL, prix INT NULL, PRIMARY KEY (rdv, ordre))' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}fermetures (id INT AUTO_INCREMENT PRIMARY KEY, debut DATE NOT NULL, fin DATE NOT NULL, motif VARCHAR(100) NOT NULL DEFAULT \'\')' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}demandes (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL, telephone VARCHAR(30) NOT NULL, email VARCHAR(120) NOT NULL DEFAULT \'\', prestation INT NOT NULL, jour DATE NOT NULL, heure TIME NOT NULL, statut VARCHAR(10) NOT NULL DEFAULT \'nouveau\', cree DATETIME NOT NULL)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}attente (id INT AUTO_INCREMENT PRIMARY KEY, cliente INT NOT NULL, prestation INT NULL, jour DATE NULL, note VARCHAR(200) NOT NULL DEFAULT \'\')' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}produits (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL, unite VARCHAR(20) NOT NULL DEFAULT \'\', seuil INT NOT NULL DEFAULT 0, prix INT NULL, quantite INT NOT NULL DEFAULT 0, actif TINYINT NOT NULL DEFAULT 1)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}mouvements_stock (id INT AUTO_INCREMENT PRIMARY KEY, produit INT NOT NULL, quand DATETIME NOT NULL, type VARCHAR(12) NOT NULL, quantite INT NOT NULL, motif VARCHAR(100) NOT NULL DEFAULT \'\', qui VARCHAR(40) NOT NULL)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}forfaits (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL, prestation INT NOT NULL, seances INT NOT NULL, prix INT NOT NULL, actif TINYINT NOT NULL DEFAULT 1)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}forfaits_clientes (id INT AUTO_INCREMENT PRIMARY KEY, cliente INT NOT NULL, forfait INT NOT NULL, nom VARCHAR(80) NOT NULL, prestation INT NOT NULL, restantes INT NOT NULL, valeur_seance INT NOT NULL, recu INT NOT NULL, annule TINYINT NOT NULL DEFAULT 0)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}recus (id INT AUTO_INCREMENT PRIMARY KEY, numero INT NOT NULL UNIQUE, quand DATETIME NOT NULL, cliente INT NULL, rdv INT NULL, sous_total INT NOT NULL, remise INT NOT NULL, acompte INT NOT NULL, total INT NOT NULL, mode VARCHAR(10) NOT NULL, annule TINYINT NOT NULL DEFAULT 0, motif VARCHAR(200) NOT NULL DEFAULT \'\', qui VARCHAR(40) NOT NULL)' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}recu_lignes (recu INT NOT NULL, ordre INT NOT NULL, type VARCHAR(12) NOT NULL, ref INT NOT NULL, libelle VARCHAR(80) NOT NULL, qte INT NOT NULL, prix INT NOT NULL, employee INT NULL, net INT NOT NULL, commission INT NOT NULL, PRIMARY KEY (recu, ordre))' . $fin);
+        self::q('CREATE TABLE IF NOT EXISTS {t}commission_regles (employee INT NOT NULL, prestation INT NOT NULL, type VARCHAR(4) NOT NULL, valeur INT NOT NULL, PRIMARY KEY (employee, prestation))' . $fin);
         self::q('CREATE TABLE IF NOT EXISTS {t}journal (
             id INT AUTO_INCREMENT PRIMARY KEY, quand DATETIME NOT NULL, qui VARCHAR(40) NOT NULL, action VARCHAR(40) NOT NULL)' . $fin);
     }

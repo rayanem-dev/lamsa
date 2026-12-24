@@ -143,7 +143,7 @@ final class Metier
         $jour = self::jour(self::texte($d, 'jour', 10));
         $f = $u['role'] === 'employee' ? ' AND r.employee=?' : '';
         $p = $f ? [$jour, $jour, $u['id']] : [$jour, $jour];
-        $r = Store::q("SELECT r.id, r.debut, r.fin, r.statut, r.note, r.employee, e.nom AS employee_nom, p.nom AS poste_nom,
+        $r = Store::q("SELECT r.id, r.debut, r.fin, r.statut, r.acompte, r.note, r.employee, e.nom AS employee_nom, p.nom AS poste_nom,
                    c.id AS cliente, c.nom AS cliente_nom, c.telephone, c.email, c.rappels, c.allergies,
                    (SELECT GROUP_CONCAT(l.nom ORDER BY l.ordre SEPARATOR ', ') FROM {t}rdv_lignes l WHERE l.rdv=r.id) AS prestations
                  FROM {t}rendezvous r JOIN {t}clientes c ON c.id=r.cliente JOIN {t}utilisateurs e ON e.id=r.employee
@@ -180,6 +180,8 @@ final class Metier
         $debut = self::minutes("$jour $heure");
         [$occ, $fin] = Creneaux::occupation($debut, $lignes);
         $sql = fn(int $m) => gmdate('Y-m-d H:i:s', $m * 60);
+        $minuit = self::minutes("$jour 00:00");
+        Accueil::ouvert($jour, $debut - $minuit, $fin - $minuit);
 
         $verrou = 'lamsa_agenda_' . $salon['code'];
         if ((int) Store::ms('SELECT GET_LOCK(?, 10)', [$verrou])->fetchColumn() !== 1) throw new Erreur('serveur', 503);

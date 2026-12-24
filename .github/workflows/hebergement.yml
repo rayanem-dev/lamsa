@@ -1,6 +1,6 @@
 name: Publier sur lamsa.jawladev.com (FTPS)
 # Lancement MANUEL uniquement (rien n'est publié sans l'accord du propriétaire).
-# Secrets : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, INSTALL_KEY, JAWLA_ADMIN_KEY, BACKUP_KEY
+# Secrets : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, INSTALL_KEY, JAWLA_ADMIN_KEY, BACKUP_KEY, CRON_KEY (facultatif : appel de cron.php par le web)
 # Variable : FTP_DIR (obligatoire, dossier web du sous-domaine).
 on: workflow_dispatch
 permissions:
@@ -34,6 +34,7 @@ jobs:
           INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
           JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
           BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+          CRON_KEY: ${{ secrets.CRON_KEY }}
         run: |
           mkdir _site && cp -a web/. _site/
           rm -rf _site/data _site/src/config.exemple.php
@@ -42,7 +43,7 @@ jobs:
           php -r 'file_put_contents("_site/src/config.php", "<?php\nreturn " . var_export([
             "dsn" => "mysql:host=" . (getenv("DB_HOST") ?: "localhost") . ";dbname=" . getenv("DB_NAME") . ";charset=utf8mb4",
             "user" => getenv("DB_USER"), "pass" => getenv("DB_PASSWORD"), "install_key" => getenv("INSTALL_KEY"),
-            "jawla_admin_key" => getenv("JAWLA_ADMIN_KEY"), "backup_key" => getenv("BACKUP_KEY"),
+            "cron_key" => (string) getenv("CRON_KEY"), "jawla_admin_key" => getenv("JAWLA_ADMIN_KEY"), "backup_key" => getenv("BACKUP_KEY"),
             "app_url" => "https://lamsa.jawladev.com", "mail_from" => "lamsa@jawladev.com"], true) . ";\n");'
       - name: Sauvegarde avant déploiement
         env:

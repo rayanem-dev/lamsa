@@ -11,8 +11,9 @@ final class Demo
         if ($s && $s['debut'] === $jour) return;
 
         Store::useTenant(['code' => 'demo', 'base' => '']);
-        Store::installerSalon();
-        foreach (['sessions', ...AdaptateurLamsa::TABLES] as $t) Store::q('DELETE FROM {t}' . $t);
+        Store::migrer();
+        foreach (['sessions', ...array_diff(AdaptateurLamsa::TABLES, [])] as $t) Store::q('DELETE FROM {t}' . $t);
+        Store::q("REPLACE INTO {t}parametres VALUES ('schema', '3')");
         $mdp = password_hash('demo', PASSWORD_DEFAULT);
         foreach ([['demo', 'Amina (démo)', 'gerante'], ['demo-reception', 'Sara (démo)', 'reception'], ['demo-employee', 'Lina (démo)', 'employee']] as [$id, $nom, $role]) {
             Store::q('INSERT INTO {t}utilisateurs (identifiant, nom, role, mdp, doit_changer) VALUES (?,?,?,?,0)', [$id, $nom, $role, $mdp]);

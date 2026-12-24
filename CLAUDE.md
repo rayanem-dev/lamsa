@@ -21,5 +21,6 @@ Briques de `lib` (basdepage, boutoninstaller, naim, themedynamique, sauvegardes 
 - Tests sur une base MySQL / MariaDB de TEST (`LAMSA_DB_DSN`, `LAMSA_DB_USER`, `LAMSA_DB_PASS`, `RAZ` = commande qui la vide) : `sh tests/tout.sh`.
 - Aide : `web/js/aide.js` est la source ; après modification, `node tools/gen-kb.js` (naim-kb.json).
 - Installation : `LAMSA_EDITEUR_MDP=… php web/installer.php <identifiant>`, puis la console `admin.html` crée les salons.
+- Rappels automatiques : tâche planifiée toutes les heures sur l'hébergement (`php cron.php`). Nouvelles colonnes : `Store::migrer` (augmenter `SCHEMA`).
 - Publication : `.github/workflows/hebergement.yml`, lancement manuel. Android : `android/`.
 - Reste à faire avant « prête pour la vitrine » : mise en ligne (accord et secrets du propriétaire), essai sur l'hébergement, kit commercial.

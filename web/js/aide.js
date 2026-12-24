@@ -62,6 +62,27 @@ var AIDE = [
     titre: ['Comment créer mes prestations et mes postes ?', 'How do I create services and stations?', 'كيف أنشئ الخدمات وأماكن العمل؟'],
     texte: ['Dans « Prestations », saisissez le nom, la catégorie, la durée et, si besoin, le temps de pose et le prix. Ajoutez ensuite vos postes.',
       'In “Services”, enter the name, category, duration and, if needed, processing time and price. Then add your stations.',
-      'في « الخدمات » أدخل الاسم والفئة والمدة وعند الحاجة وقت التثبيت والسعر. ثم أضف أماكن العمل.'] }
+      'في « الخدمات » أدخل الاسم والفئة والمدة وعند الحاجة وقت التثبيت والسعر. ثم أضف أماكن العمل.'] },
+  { id: "encaisser", audience: "utilisateur",
+    titre: ["Comment encaisser une cliente ?", "How do I take a payment?", "كيف أحصّل من زبونة؟"],
+    texte: ["Depuis l’agenda ou la « Caisse », touchez « Encaisser », vérifiez les lignes, la remise et le mode de paiement. Le reçu est numéroté et imprimable.", "From the calendar or the “Till”, tap “Take payment”, check the lines, discount and payment method. The receipt is numbered and printable.", "من المواعيد أو « الصندوق » اضغط على « تحصيل » وراجع الأسطر والتخفيض وطريقة الدفع. الوصل مرقم وقابل للطباعة."] },
+  { id: "annuler-recu", audience: "responsable",
+    titre: ["Comment corriger un reçu erroné ?", "How do I fix a wrong receipt?", "كيف أصحح وصلا خاطئا؟"],
+    texte: ["Ouvrez le reçu dans « Caisse » et annulez-le avec un motif. Il reste visible, le stock et les séances sont rendus. Créez ensuite le bon reçu.", "Open the receipt in “Till” and cancel it with a reason. It stays visible, stock and sessions are returned. Then create the correct one.", "افتح الوصل في « الصندوق » وألغه مع ذكر السبب. يبقى ظاهرا ويُسترجع المخزون والحصص. ثم أنشئ الوصل الصحيح."] },
+  { id: "commissions", audience: "responsable",
+    titre: ["Comment sont calculées les commissions ?", "How are commissions calculated?", "كيف تُحسب العمولات؟"],
+    texte: ["Sur le prix net après remise : taux par défaut de l’employée, ou exception par prestation en pourcentage ou montant fixe. Le montant est figé à l’encaissement.", "On the net price after discount: the staff default rate, or a per-service exception as percentage or fixed amount. The amount is frozen at payment.", "على السعر الصافي بعد التخفيض: النسبة الافتراضية للموظفة أو استثناء حسب الخدمة بنسبة أو مبلغ ثابت. يثبت المبلغ عند التحصيل."] },
+  { id: "stock", audience: "utilisateur",
+    titre: ["Comment suivre le stock des produits ?", "How do I track product stock?", "كيف أتابع مخزون المنتجات؟"],
+    texte: ["Dans « Stock », enregistrez les entrées, les sorties et les inventaires. Une vente en caisse retire la quantité toute seule et le seuil signale un stock bas.", "In “Stock”, record stock in, stock out and counts. A till sale removes the quantity automatically and the alert level flags low stock.", "في « المخزون » سجّل الدخول والخروج والجرد. البيع في الصندوق يخصم الكمية تلقائيا وحد التنبيه يشير إلى المخزون المنخفض."] },
+  { id: "forfaits", audience: "utilisateur",
+    titre: ["Comment fonctionnent les forfaits ?", "How do packages work?", "كيف تعمل الباقات؟"],
+    texte: ["La gérante crée le forfait. Il se vend à la caisse à une cliente, puis chaque séance se choisit à l’encaissement jusqu’à épuisement.", "The manager creates the package. It is sold at the till to a client, then each session is picked at payment until none is left.", "تنشئ المسيّرة الباقة ثم تباع في الصندوق لزبونة، وتُختار كل حصة عند التحصيل حتى تنفد."] },
+  { id: "reservation", audience: "responsable",
+    titre: ["Comment ouvrir la réservation en ligne ?", "How do I open online booking?", "كيف أفتح الحجز عبر الإنترنت؟"],
+    texte: ["Dans « Réglages », saisissez les horaires puis cochez la réservation en ligne. Partagez le lien ou le QR code ; chaque demande attend votre confirmation.", "In “Settings”, enter opening hours then tick online booking. Share the link or QR code; every request waits for your confirmation.", "في « الإعدادات » أدخل أوقات العمل ثم فعّل الحجز. شارك الرابط أو رمز QR، وكل طلب ينتظر تأكيدك."] },
+  { id: "rappels-auto", audience: "responsable",
+    titre: ["Comment envoyer les rappels automatiquement ?", "How do I send reminders automatically?", "كيف أرسل التذكير تلقائيا؟"],
+    texte: ["Cochez les rappels automatiques dans « Réglages ». Les clientes d’accord reçoivent un e-mail la veille, et un SMS si vous activez l’option avec votre fournisseur.", "Tick automatic reminders in “Settings”. Clients who agreed get an e-mail the day before, and an SMS if you enable it with your provider.", "فعّل التذكير التلقائي في « الإعدادات ». تتلقى الزبونات الموافقات بريدا قبل يوم، ورسالة قصيرة إن فعّلت الخيار مع مزودك."] }
 ];
 if (typeof module !== 'undefined') module.exports = AIDE;

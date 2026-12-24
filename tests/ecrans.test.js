@@ -75,7 +75,7 @@ async function controle(page, ou) {
 
     for (const l of ['fr', 'en', 'ar']) {
       await page.locator(`select:has(option[value="ar"])`).last().selectOption(l);
-      for (const p of ['accueil', 'agenda', 'clientes', 'prestations', 'equipe', 'salon', 'sauvegardes', 'compte', 'aide', 'nouveautes']) {
+      for (const p of ['accueil', 'agenda', 'demandes', 'caisse', 'clientes', 'prestations', 'forfaits', 'stock', 'commissions', 'statistiques', 'reglages', 'equipe', 'salon', 'sauvegardes', 'compte', 'aide', 'nouveautes']) {
         await page.evaluate(p => { location.hash = p; }, p);
         await page.waitForTimeout(350);
         assert(await page.locator('#vue > *').count(), p + ' vide');
@@ -108,6 +108,33 @@ async function controle(page, ou) {
     await controle(page, 'agenda avec un rendez-vous');
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; window.scrollTo(0, 0); });
     await photo('agenda');
+    // encaissement du rendez-vous, puis réservation en ligne
+    await page.getByRole('button', { name: 'Encaisser' }).click();
+    await page.locator('#vue input[placeholder]').first().fill('1000');
+    await controle(page, 'encaissement');
+    await page.locator('#vue form button[type=submit]').click();
+    await page.locator('.recu').waitFor(); await controle(page, 'reçu'); await photo('recu');
+    await aller('reglages');
+    for (let j = 0; j < 7; j++) { await page.fill(`[name=o${j}]`, '09:00'); await page.fill(`[name=f${j}]`, '18:00'); }
+    await page.check('[name=reservation]'); await page.locator('#vue form').first().locator('button[type=submit]').click();
+    await page.locator('.qr').waitFor(); await controle(page, 'réglages avec QR');
+    const lien = await page.locator('a.url').getAttribute('href');
+    const publique = await nav.newPage({ viewport: { width: 390, height: 780 } });
+    publique.on('pageerror', e => erreurs.push(e.message));
+    await publique.goto(lien);
+    await publique.locator('[name=jour]').waitFor();
+    const demain = new Date(Date.now() + 86400000).toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+    await publique.fill('[name=jour]', demain);
+    await publique.locator('[name=heure] option').first().waitFor({ state: 'attached' });
+    await publique.fill('[name=nom]', 'Visiteuse'); await publique.fill('[name=telephone]', '0500000001');
+    for (const l of ['fr', 'en', 'ar']) { await publique.locator(`select:has(option[value="ar"])`).last().selectOption(l); await controle(publique, 'réservation ' + l); }
+    if (PHOTOS) await publique.screenshot({ path: `${PHOTOS}/reserver.png` });
+    await publique.fill('[name=jour]', demain); await publique.locator('[name=heure] option').first().waitFor({ state: 'attached' });
+    await publique.fill('[name=nom]', 'Visiteuse'); await publique.fill('[name=telephone]', '0500000001');
+    await publique.locator('#vue form button').click();
+    await publique.locator('p.carte').waitFor(); await publique.close();
+    await aller('demandes');
+    await page.getByRole('button', { name: 'Confirmer' }).waitFor(); await controle(page, 'demandes');
     await page.locator(`select:has(option[value="ar"])`).last().selectOption('ar');
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; location.hash = 'sauvegardes'; });
     await page.waitForTimeout(350);
