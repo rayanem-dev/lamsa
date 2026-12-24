@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lamsa : maquette</title>
+<style>
+:root{--nuit:#1f2a3b;--or:#c89b62;--fond:#f7f4ef;--carte:#fff;--texte:#1f2a3b;--doux:#6d7585;--trait:#e6dfd4;--accent:#1f2a3b;--sur:#fff}
+:root[data-theme=dark]{--fond:#111826;--carte:#1b2436;--texte:#eef0f5;--doux:#9aa3b5;--trait:#2d384d;--accent:#d6ac75;--sur:#111826}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--carte);border-bottom:2px solid var(--or);flex-wrap:wrap}
+header img{width:34px;height:34px;border-radius:8px}header strong{margin-inline-end:auto;letter-spacing:.06em}
+select,button{font:inherit;color:var(--texte);background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:6px 10px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px}nav button{white-space:nowrap}
+nav button[aria-current=true],.primaire{background:var(--accent);color:var(--sur);border-color:var(--accent)}
+main{max-width:920px;margin:auto;padding:0 14px 30px}
+.grille{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:12px;margin-bottom:10px}
+.grille .carte{margin:0}.chiffre{font-size:1.5rem;font-weight:700}.doux{color:var(--doux);font-size:.85rem}
+.ligne{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--trait)}.ligne:last-child{border:0}
+.agenda{display:grid;grid-template-columns:48px repeat(3,minmax(0,1fr));gap:3px;font-size:.78rem}
+.agenda>div{min-height:38px;border-bottom:1px dashed var(--trait);padding:2px}
+.rdv{background:color-mix(in srgb,var(--or) 28%,transparent);border-inline-start:3px solid var(--or);border-radius:6px;overflow:hidden}
+.note{font-size:.8rem;color:var(--doux);text-align:center;margin:14px}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../web/icons/icon-192.png" alt=""><strong>LAMSA · لمسة</strong>
+  <select id="langue" aria-label="Langue"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+  <button id="theme" aria-label="Thème">◐</button>
+</header>
+<nav id="nav"></nav>
+<main id="vue"></main>
+<p class="note" id="note"></p>
+<script>
+// Chaque phrase : [français, anglais, arabe]. Données fictives, aucun prix réel.
+const T = {
+ accueil:['Accueil','Home','الرئيسية'], agenda:['Agenda','Calendar','المواعيد'], clientes:['Clientes','Clients','الزبونات'],
+ caisse:['Caisse','Till','الصندوق'], commissions:['Commissions','Commissions','العمولات'], stock:['Stock','Stock','المخزون'], reserver:['Réserver','Book','الحجز'],
+ jour:['Rendez-vous du jour','Today\'s appointments','مواعيد اليوم'], encaisse:['Encaissé','Collected','المحصّل'], attente:['À confirmer','To confirm','في انتظار التأكيد'], bas:['Stock bas','Low stock','مخزون منخفض'],
+ confirmer:['Confirmer','Confirm','تأكيد'], rappel:['Rappel WhatsApp','WhatsApp reminder','تذكير واتساب'], nouveau:['Nouveau rendez-vous','New appointment','موعد جديد'],
+ coupe:['Coupe et brushing','Cut and blow-dry','قص وتصفيف'], couleur:['Coloration','Colouring','صبغة'], ongles:['Manucure','Manicure','مانيكير'], visage:['Soin du visage','Facial','العناية بالوجه'], maquillage:['Maquillage','Make-up','مكياج'],
+ pose:['Temps de pose','Processing time','وقت التثبيت'], allergie:['Allergie signalée','Allergy noted','حساسية مسجلة'], visites:['visites','visits','زيارات'],
+ espece:['Espèces','Cash','نقدا'], acompte:['Acompte','Deposit','عربون'], remise:['Remise','Discount','تخفيض'], total:['Total net','Net total','المجموع الصافي'], recu:['Émettre le reçu','Issue receipt','إصدار الوصل'],
+ taux:['Taux','Rate','النسبة'], net:['Prix net','Net sales','الصافي'], du:['À verser','Due','المستحق'],
+ shamp:['Shampoing professionnel','Professional shampoo','شامبو احترافي'], teinte:['Teinture','Hair dye','صبغة شعر'], vernis:['Vernis','Nail polish','طلاء أظافر'], unites:['unités','units','وحدات'],
+ presta:['Prestation','Service','الخدمة'], creneau:['Créneau','Time slot','التوقيت'], nom:['Nom','Name','الاسم'], tel:['Téléphone','Phone','الهاتف'], envoyer:['Envoyer la demande','Send request','إرسال الطلب'],
+ attenteSalon:['Le salon confirmera votre rendez-vous.','The salon will confirm your appointment.','سيؤكد الصالون موعدك.'],
+ note:['Maquette : données fictives, montants d\'exemple.','Mock-up: fictitious data, sample amounts.','نموذج أولي: بيانات وهمية ومبالغ للمثال.']
+};
+const A=['Amina','أمينة'],B=['Sara','سارة'],C=['Lina','لينا'];
+let L=0, page='accueil';
+const t=k=>T[k][L], n=p=>p[L===2?1:0];
+const ligne=(a,b)=>`<div class="ligne"><div>${a}</div><div>${b}</div></div>`;
+const carte=h=>`<div class="carte">${h}</div>`;
+const kpi=(k,v)=>carte(`<div class="doux">${t(k)}</div><div class="chiffre">${v}</div>`);
+const bouton=(k,c='')=>`<button class="${c}">${t(k)}</button>`;
+const vues={
+ accueil:()=>`<div class="grille">${kpi('jour',8)}${kpi('encaisse','12 500 DA')}${kpi('attente',2)}${kpi('bas',1)}</div><br>`+carte(ligne(`10:00 · ${n(A)}<div class="doux">${t('coupe')}</div>`,bouton('rappel'))+ligne(`11:30 · ${n(B)}<div class="doux">${t('couleur')}</div>`,bouton('confirmer','primaire'))),
+ agenda:()=>{const h=['09:00','09:30','10:00','10:30','11:00','11:30'];const r={'0-0':'coupe','2-1':'couleur','3-1':'pose','3-2':'ongles','4-0':'visage','5-2':'maquillage'};
+   return `<p>${bouton('nouveau','primaire')}</p>`+carte(`<div class="agenda"><div></div><div><b>${n(A)}</b></div><div><b>${n(B)}</b></div><div><b>${n(C)}</b></div>`+h.map((x,i)=>`<div class="doux">${x}</div>`+[0,1,2].map(j=>{const k=r[i+'-'+j];return `<div class="${k?'rdv':''}">${k?t(k):''}</div>`}).join('')).join('')+'</div>')},
+ clientes:()=>carte([[A,6,''],[B,3,'allergie'],[C,11,'']].map(([c,v,a])=>ligne(`${n(c)}${a?`<div class="doux">⚠ ${t(a)}</div>`:''}`,`${v} ${t('visites')}`)).join('')),
+ caisse:()=>carte(ligne(t('coupe'),'2 000 DA')+ligne(t('shamp'),'1 500 DA')+ligne(t('remise'),'− 500 DA')+ligne(t('acompte'),'− 1 000 DA')+ligne(`<b>${t('total')}</b>`,'<b>2 000 DA</b>'))+`<p>${bouton('espece')} ${bouton('recu','primaire')}</p>`,
+ commissions:()=>carte([[A,'30 %','40 000','12 000'],[B,'25 %','36 000','9 000'],[C,'20 %','25 000','5 000']].map(([c,x,v,d])=>ligne(`${n(c)}<div class="doux">${t('taux')} ${x} · ${t('net')} ${v} DA</div>`,`${t('du')} <b>${d} DA</b>`)).join('')),
+ stock:()=>carte([['shamp',12],['teinte',3],['vernis',25]].map(([k,q])=>ligne(t(k),`${q<5?'⚠ ':''}${q} ${t('unites')}`)).join('')),
+ reserver:()=>carte(`<p class="doux">${t('presta')}</p><select>${['coupe','couleur','ongles','visage','maquillage'].map(k=>`<option>${t(k)}</option>`).join('')}</select><p class="doux">${t('creneau')}</p><button>10:00</button> <button>14:30</button> <button>16:00</button><p class="doux">${t('nom')} · ${t('tel')}</p><p>${bouton('envoyer','primaire')}</p><p class="doux">${t('attenteSalon')}</p>`)
+};
+function rendre(){
+ const code=['fr','en','ar'][L]; document.documentElement.lang=code; document.documentElement.dir=L===2?'rtl':'ltr';
+ nav.innerHTML=Object.keys(vues).map(k=>`<button data-p="${k}" aria-current="${k===page}">${t(k)}</button>`).join('');
+ vue.innerHTML=vues[page](); note.textContent=t('note');
+}
+nav.onclick=e=>{if(e.target.dataset.p){page=e.target.dataset.p;rendre()}};
+langue.onchange=()=>{L=['fr','en','ar'].indexOf(langue.value);rendre()};
+theme.onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark'};
+rendre();
+</script>
+</body>
+</html>
