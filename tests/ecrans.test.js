@@ -20,6 +20,17 @@ async function controle(page, ou) {
         const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
         if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) chev.push(a.className + ' / ' + b.className);
       }));
+      // En bas de page, le bouton de Naïm ne cache aucun lien ni bouton.
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const n = document.querySelector('.naim-bouton');
+      if (n) {
+        const x = n.getBoundingClientRect();
+        document.querySelectorAll('a, #vue button, input, select').forEach(e => {
+          if (e.closest('.naim-racine')) return;
+          const y = e.getBoundingClientRect();
+          if (y.width && x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) chev.push('naim cache ' + (e.textContent || e.name));
+        });
+      }
       return { large: document.documentElement.scrollWidth > innerWidth, chev };
     });
     assert(!pb.large, ou + ' : défilement horizontal');
@@ -35,6 +46,7 @@ async function controle(page, ou) {
     await new Promise(r => setTimeout(r, 700));
     const page = await nav.newPage({ viewport: { width: 390, height: 780 } });
     const erreurs = [];
+    await page.route('https://naim.jawladev.com/**', r => r.abort()); // aucun appel extérieur pendant les tests
     page.on('pageerror', e => erreurs.push(e.message));
     // themedynamique.json est facultatif (interrupteur posé par le propriétaire) : son absence est normale.
     page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/themedynamique.json')) erreurs.push(r.status() + ' ' + r.url()); });
@@ -63,7 +75,7 @@ async function controle(page, ou) {
 
     for (const l of ['fr', 'en', 'ar']) {
       await page.locator(`select:has(option[value="ar"])`).last().selectOption(l);
-      for (const p of ['accueil', 'equipe', 'salon', 'compte', 'nouveautes']) {
+      for (const p of ['accueil', 'equipe', 'salon', 'sauvegardes', 'compte', 'aide', 'nouveautes']) {
         await page.evaluate(p => { location.hash = p; }, p);
         await page.waitForTimeout(350);
         assert(await page.locator('#vue > *').count(), p + ' vide');
@@ -73,8 +85,14 @@ async function controle(page, ou) {
       const pied = { fr: 'nouveautés', en: 'what’s new', ar: 'الجديد' }[l];
       assert((await page.locator('body').innerText()).includes(pied), l + ' : pied de page non traduit');
     }
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; location.hash = 'equipe'; });
-    await page.waitForTimeout(350); await photo('equipe-ar');
+    assert(await page.locator('.naim-bouton').count(), 'Naïm absent');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; location.hash = 'sauvegardes'; });
+    await page.waitForTimeout(350);
+    await page.locator('#vue .primaire').click();
+    await page.locator('.actions').first().waitFor();
+    await controle(page, 'sauvegardes avec une ligne');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await photo('sauvegardes-ar');
     assert.deepStrictEqual(erreurs, []);
     console.log('Écrans : tout passe.');
   } finally {

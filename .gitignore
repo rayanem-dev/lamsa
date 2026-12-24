@@ -1,3 +1,6 @@
 web/src/config.php
 node_modules/
 *.log
+web/data/
+*.keystore
+*.jks

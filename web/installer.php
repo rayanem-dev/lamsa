@@ -2,8 +2,7 @@
 // Installation : php installer.php <identifiant_editeur> (ou POST avec la clé d'installation)
 // Le mot de passe est lu dans la variable LAMSA_EDITEUR_MDP (jamais en argument).
 declare(strict_types=1);
-require __DIR__ . '/src/Store.php';
-require __DIR__ . '/src/Api.php';
+require __DIR__ . '/src/boot.php';
 
 header('Content-Type: text/plain; charset=utf-8');
 $web = PHP_SAPI !== 'cli';

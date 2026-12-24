@@ -1,0 +1,199 @@
+{
+ "schema": 1,
+ "appli": "lamsa",
+ "version": "2026.12.24.2",
+ "passages": [
+  {
+   "id": "connexion",
+   "langue": "fr",
+   "titre": "Comment me connecter ?",
+   "texte": "Saisissez le code de votre salon, votre identifiant et votre mot de passe, puis touchez « Se connecter ».",
+   "url": "#aide/connexion",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "connexion",
+   "langue": "en",
+   "titre": "How do I sign in?",
+   "texte": "Enter your salon code, your username and your password, then tap “Sign in”.",
+   "url": "#aide/connexion",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "connexion",
+   "langue": "ar",
+   "titre": "كيف أسجّل الدخول؟",
+   "texte": "أدخل رمز صالونك واسم المستخدم وكلمة السر ثم اضغط على « دخول ».",
+   "url": "#aide/connexion",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "mot-de-passe",
+   "langue": "fr",
+   "titre": "Comment changer mon mot de passe ?",
+   "texte": "Ouvrez « Mon compte », saisissez le mot de passe actuel puis le nouveau (10 caractères au moins) et enregistrez.",
+   "url": "#aide/mot-de-passe",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "mot-de-passe",
+   "langue": "en",
+   "titre": "How do I change my password?",
+   "texte": "Open “My account”, enter your current password then the new one (at least 10 characters) and save.",
+   "url": "#aide/mot-de-passe",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "mot-de-passe",
+   "langue": "ar",
+   "titre": "كيف أغيّر كلمة السر؟",
+   "texte": "افتح « حسابي » ثم أدخل كلمة السر الحالية والجديدة (10 أحرف على الأقل) واحفظ.",
+   "url": "#aide/mot-de-passe",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "installer",
+   "langue": "fr",
+   "titre": "Comment installer l’application sur mon téléphone ?",
+   "texte": "Touchez « Installer » en haut de l’écran. Sur iPhone, ouvrez le menu Partager puis « Sur l’écran d’accueil ».",
+   "url": "#aide/installer",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "installer",
+   "langue": "en",
+   "titre": "How do I install the app on my phone?",
+   "texte": "Tap “Install” at the top of the screen. On iPhone, open the Share menu then “Add to Home Screen”.",
+   "url": "#aide/installer",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "installer",
+   "langue": "ar",
+   "titre": "كيف أثبّت التطبيق على هاتفي؟",
+   "texte": "اضغط على « تثبيت » في أعلى الشاشة. في هاتف آيفون افتح قائمة المشاركة ثم « إضافة إلى الشاشة الرئيسية ».",
+   "url": "#aide/installer",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "equipe",
+   "langue": "fr",
+   "titre": "Comment ajouter une employée ?",
+   "texte": "Dans « Équipe », saisissez son nom, un identifiant, son rôle et un mot de passe provisoire. Elle choisira le sien à la première connexion.",
+   "url": "#aide/equipe",
+   "audience": "responsable"
+  },
+  {
+   "id": "equipe",
+   "langue": "en",
+   "titre": "How do I add a staff member?",
+   "texte": "In “Team”, enter the name, a username, the role and a temporary password. The person chooses their own at first sign-in.",
+   "url": "#aide/equipe",
+   "audience": "responsable"
+  },
+  {
+   "id": "equipe",
+   "langue": "ar",
+   "titre": "كيف أضيف موظفة؟",
+   "texte": "في « الفريق » أدخل الاسم واسم المستخدم والدور وكلمة سر مؤقتة. تختار الموظفة كلمة سرها عند أول دخول.",
+   "url": "#aide/equipe",
+   "audience": "responsable"
+  },
+  {
+   "id": "depart",
+   "langue": "fr",
+   "titre": "Que faire quand une employée quitte le salon ?",
+   "texte": "Dans « Équipe », touchez « Désactiver » à côté de son nom. Elle ne peut plus se connecter et son historique est conservé.",
+   "url": "#aide/depart",
+   "audience": "responsable"
+  },
+  {
+   "id": "depart",
+   "langue": "en",
+   "titre": "What should I do when a staff member leaves?",
+   "texte": "In “Team”, tap “Disable” next to the name. That person can no longer sign in and the history is kept.",
+   "url": "#aide/depart",
+   "audience": "responsable"
+  },
+  {
+   "id": "depart",
+   "langue": "ar",
+   "titre": "ماذا أفعل عندما تغادر موظفة الصالون؟",
+   "texte": "في « الفريق » اضغط على « تعطيل » بجانب اسمها. لن تتمكن من الدخول ويبقى سجلها محفوظا.",
+   "url": "#aide/depart",
+   "audience": "responsable"
+  },
+  {
+   "id": "salon",
+   "langue": "fr",
+   "titre": "Comment régler les informations et les espaces du salon ?",
+   "texte": "Ouvrez « Salon » pour le nom, le téléphone et l’adresse, et pour ajouter vos espaces, par exemple coiffure ou esthétique.",
+   "url": "#aide/salon",
+   "audience": "responsable"
+  },
+  {
+   "id": "salon",
+   "langue": "en",
+   "titre": "How do I set up salon details and areas?",
+   "texte": "Open “Salon” for the name, phone and address, and to add your areas, for example hair or beauty.",
+   "url": "#aide/salon",
+   "audience": "responsable"
+  },
+  {
+   "id": "salon",
+   "langue": "ar",
+   "titre": "كيف أضبط معلومات الصالون وفضاءاته؟",
+   "texte": "افتح « الصالون » لضبط الاسم والهاتف والعنوان ولإضافة فضاءاتك مثل الحلاقة أو التجميل.",
+   "url": "#aide/salon",
+   "audience": "responsable"
+  },
+  {
+   "id": "sauvegarder",
+   "langue": "fr",
+   "titre": "Comment sauvegarder les données de mon salon ?",
+   "texte": "Dans « Sauvegardes », touchez « Sauvegarder maintenant ». Vous pouvez ensuite télécharger le fichier, qui est chiffré.",
+   "url": "#aide/sauvegarder",
+   "audience": "responsable"
+  },
+  {
+   "id": "sauvegarder",
+   "langue": "en",
+   "titre": "How do I back up my salon data?",
+   "texte": "In “Backups”, tap “Back up now”. You can then download the file, which is encrypted.",
+   "url": "#aide/sauvegarder",
+   "audience": "responsable"
+  },
+  {
+   "id": "sauvegarder",
+   "langue": "ar",
+   "titre": "كيف أحفظ نسخة من بيانات صالوني؟",
+   "texte": "في « النسخ الاحتياطية » اضغط على « احفظ الآن ». يمكنك بعدها تنزيل الملف وهو مشفّر.",
+   "url": "#aide/sauvegarder",
+   "audience": "responsable"
+  },
+  {
+   "id": "restaurer",
+   "langue": "fr",
+   "titre": "Comment restaurer une sauvegarde ?",
+   "texte": "Dans « Sauvegardes », touchez « Restaurer » et retapez le nom du salon. Une copie de l’état actuel est faite juste avant.",
+   "url": "#aide/restaurer",
+   "audience": "responsable"
+  },
+  {
+   "id": "restaurer",
+   "langue": "en",
+   "titre": "How do I restore a backup?",
+   "texte": "In “Backups”, tap “Restore” and type the salon name again. A copy of the current data is made just before.",
+   "url": "#aide/restaurer",
+   "audience": "responsable"
+  },
+  {
+   "id": "restaurer",
+   "langue": "ar",
+   "titre": "كيف أسترجع نسخة احتياطية؟",
+   "texte": "في « النسخ الاحتياطية » اضغط على « استرجاع » وأعد كتابة اسم الصالون. تُحفظ نسخة من الوضع الحالي قبل ذلك.",
+   "url": "#aide/restaurer",
+   "audience": "responsable"
+  }
+ ]
+}

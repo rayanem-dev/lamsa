@@ -17,6 +17,10 @@ final class Store
             'user' => (string) getenv('LAMSA_DB_USER'),
             'pass' => (string) getenv('LAMSA_DB_PASS'),
             'install_key' => (string) getenv('LAMSA_INSTALL_KEY'),
+            'data_dir' => (string) getenv('LAMSA_DATA_DIR'),
+            'app_url' => (string) getenv('LAMSA_APP_URL'),
+            'mail_from' => (string) getenv('LAMSA_MAIL_FROM'),
+            'jawla_admin_http' => (string) getenv('LAMSA_JAWLA_HTTP'), // tests locaux seulement
         ];
     }
 
@@ -77,12 +81,26 @@ final class Store
         return (int) self::$salon->lastInsertId();
     }
 
+    public static function connexionSalon(): PDO { return self::$salon; }
+
+    /** Dossier de données (sauvegardes, journaux de la console) : hors dépôt, interdit au web. */
+    public static function dossierDonnees(): string
+    {
+        $d = (string) (self::config()['data_dir'] ?? '') ?: dirname(__DIR__) . '/data';
+        if (!is_dir($d)) mkdir($d, 0750, true);
+        if (!is_file($d . '/.htaccess')) file_put_contents($d . '/.htaccess', "Require all denied\n");
+        return $d;
+    }
+
     public static function installerCommun(): void
     {
         $fin = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
         self::ms('CREATE TABLE IF NOT EXISTS _ms_salons (
             code VARCHAR(16) PRIMARY KEY, nom VARCHAR(120) NOT NULL, base VARCHAR(64) NOT NULL DEFAULT \'\',
-            statut VARCHAR(10) NOT NULL DEFAULT \'essai\', fin DATE NULL, cree DATETIME NOT NULL)' . $fin);
+            statut VARCHAR(10) NOT NULL DEFAULT \'essai\', type VARCHAR(10) NOT NULL DEFAULT \'essai\', debut DATE NULL, fin DATE NULL,
+            contact_email VARCHAR(120) NULL, limite_utilisateurs INT NULL, derniere_connexion DATETIME NULL, cree DATETIME NOT NULL)' . $fin);
+        self::ms('CREATE TABLE IF NOT EXISTS _ms_invitations (
+            jeton CHAR(64) PRIMARY KEY, code VARCHAR(16) NOT NULL, identifiant VARCHAR(40) NOT NULL, expire INT NOT NULL)' . $fin);
         self::ms('CREATE TABLE IF NOT EXISTS _ms_editeur (
             identifiant VARCHAR(40) PRIMARY KEY, mdp VARCHAR(255) NOT NULL)' . $fin);
         self::ms('CREATE TABLE IF NOT EXISTS _ms_sessions (

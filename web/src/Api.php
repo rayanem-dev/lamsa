@@ -25,12 +25,23 @@ final class Api
         'equipe_liste' => [['gerante'], false],
         'equipe_ajouter' => [['gerante'], true],
         'equipe_modifier' => [['gerante'], true],
+        'sauvegardes_liste' => [['gerante'], false],
+        'sauvegarde_creer' => [['gerante'], false],
+        'sauvegarde_telecharger' => [['gerante'], false],
+        'sauvegarde_restaurer' => [['gerante'], true],
     ];
+
+    /** Codes qu'aucun client ne peut prendre. */
+    private const RESERVES = ['admin', 'demo', 'tous'];
+    /** Actions refusées à la démonstration publique. */
+    private const HORS_DEMO = ['mot_de_passe', 'equipe_ajouter', 'equipe_modifier', 'sauvegardes_liste', 'sauvegarde_creer',
+        'sauvegarde_telecharger', 'sauvegarde_restaurer'];
 
     public static function repondre(string $action, array $d, string $jeton, string $ip): array
     {
         if ($action === 'connexion') return self::connexion($d, $ip);
         if ($action === 'editeur_connexion') return self::editeurConnexion($d, $ip);
+        if ($action === 'invitation') return self::invitation($d, $ip);
         if (str_starts_with($action, 'editeur_')) return self::editeur($action, $d, $jeton);
         if (!isset(self::ACTIONS[$action])) throw new Erreur('action_inconnue', 404);
 
@@ -42,6 +53,7 @@ final class Api
         }
         if ($ecrit && self::lectureSeule($salon)) throw new Erreur('lecture_seule', 403);
 
+        if ($salon['code'] === 'demo' && in_array($action, self::HORS_DEMO, true)) throw new Erreur('demo', 403);
         $r = self::$action($d, $u, $salon, $empreinte);
         if ($ecrit) self::journal($u['identifiant'], $action);
         return $r;
@@ -55,6 +67,7 @@ final class Api
         $mdp = (string) ($d['mdp'] ?? '');
         $frein = self::frein($ip . '|' . $code . '|' . $id);
 
+        if ($code === 'demo') Demo::preparer();
         $salon = Store::codeValide($code) ? Store::ms('SELECT * FROM _ms_salons WHERE code=?', [$code])->fetch() : false;
         $u = false;
         if ($salon) {
@@ -73,6 +86,7 @@ final class Api
         Store::q('DELETE FROM {t}sessions WHERE expire<?', [time()]);
         Store::q('INSERT INTO {t}sessions VALUES (?,?,?)', [hash('sha256', $secret), $u['id'], time() + 12 * 3600]);
         self::journal($u['identifiant'], 'connexion');
+        Store::ms('UPDATE _ms_salons SET derniere_connexion=NOW() WHERE code=?', [$code]);
         return ['jeton' => $code . '.' . $secret] + self::profil($u, $salon);
     }
 
@@ -97,7 +111,7 @@ final class Api
         return [
             'utilisateur' => ['identifiant' => $u['identifiant'], 'nom' => $u['nom'], 'role' => $u['role'],
                 'langue' => $u['langue'], 'doit_changer' => (bool) $u['doit_changer']],
-            'salon' => ['code' => $salon['code'], 'nom' => $salon['nom'], 'lecture_seule' => self::lectureSeule($salon)],
+            'salon' => ['code' => $salon['code'], 'nom' => $salon['nom'], 'lecture_seule' => self::lectureSeule($salon), 'demo' => $salon['code'] === 'demo'],
         ];
     }
 
@@ -166,8 +180,12 @@ final class Api
         return ['equipe' => Store::q('SELECT id, identifiant, nom, role, actif FROM {t}utilisateurs ORDER BY nom')->fetchAll()];
     }
 
-    private static function equipe_ajouter(array $d): array
+    private static function equipe_ajouter(array $d, array $u, array $salon): array
     {
+        if ($salon['limite_utilisateurs'] !== null
+            && (int) Store::q('SELECT COUNT(*) FROM {t}utilisateurs WHERE actif=1')->fetchColumn() >= $salon['limite_utilisateurs']) {
+            throw new Erreur('limite');
+        }
         $id = strtolower(self::texte($d, 'identifiant', 40));
         $nom = self::texte($d, 'nom', 80);
         $role = (string) ($d['role'] ?? '');
@@ -238,16 +256,63 @@ final class Api
             if (!Store::codeValide($code) || $nom === '' || !preg_match('/^[a-z0-9._-]{3,40}$/', $id)
                 || ($base !== '' && !preg_match('/^[A-Za-z0-9_]{1,64}$/', $base))) throw new Erreur('champ');
             $mdp = self::nouveauMdp($d['mdp'] ?? '');
-            if (Store::ms('SELECT 1 FROM _ms_salons WHERE code=?', [$code])->fetch()) throw new Erreur('code_pris');
-            // Les tables d'abord : un salon n'entre dans l'annuaire que s'il est complet.
-            Store::useTenant(['code' => $code, 'base' => $base]);
-            Store::installerSalon();
-            Store::q('REPLACE INTO {t}utilisateurs (identifiant, nom, role, mdp) VALUES (?,?,\'gerante\',?)',
-                [$id, $id, password_hash($mdp, PASSWORD_DEFAULT)]);
-            Store::ms('INSERT INTO _ms_salons (code, nom, base, cree) VALUES (?,?,?,NOW())', [$code, $nom, $base]);
+            if (in_array($code, self::RESERVES, true) || Store::ms('SELECT 1 FROM _ms_salons WHERE code=?', [$code])->fetch()) throw new Erreur('code_pris');
+            self::creerSalon($code, $nom, $base, $id, $mdp);
             return [];
         }
         throw new Erreur('action_inconnue', 404);
+    }
+
+    /** Les tables d'abord : un salon n'entre dans l'annuaire que s'il est complet. */
+    public static function creerSalon(string $code, string $nom, string $base, string $id, string $mdp): void
+    {
+        Store::useTenant(['code' => $code, 'base' => $base]);
+        Store::installerSalon();
+        Store::q('REPLACE INTO {t}utilisateurs (identifiant, nom, role, mdp) VALUES (?,?,\'gerante\',?)',
+            [$id, $id, password_hash($mdp, PASSWORD_DEFAULT)]);
+        Store::ms('INSERT INTO _ms_salons (code, nom, base, debut, cree) VALUES (?,?,?,CURDATE(),NOW())', [$code, $nom, $base]);
+    }
+
+    /** Lien reçu par e-mail : la gérante choisit son mot de passe, une seule fois. */
+    private static function invitation(array $d, string $ip): array
+    {
+        $frein = self::frein($ip . '|invitation');
+        $h = hash('sha256', self::texte($d, 'invitation', 80));
+        $i = Store::ms('SELECT * FROM _ms_invitations WHERE jeton=? AND expire>?', [$h, time()])->fetch();
+        if (!$i) { self::echec($frein); throw new Erreur('invitation'); }
+        $mdp = self::nouveauMdp($d['nouveau'] ?? '');
+        Store::useTenant(Store::ms('SELECT * FROM _ms_salons WHERE code=?', [$i['code']])->fetch());
+        Store::q('UPDATE {t}utilisateurs SET mdp=?, doit_changer=0 WHERE identifiant=?', [password_hash($mdp, PASSWORD_DEFAULT), $i['identifiant']]);
+        Store::ms('DELETE FROM _ms_invitations WHERE jeton=?', [$h]);
+        return ['salon' => $i['code'], 'identifiant' => $i['identifiant']];
+    }
+
+    // ---------- sauvegardes du salon (le sien uniquement) ----------
+    private static function sauvegardes_liste(array $d, array $u, array $salon): array
+    {
+        return ['sauvegardes' => Sauvegardes::lister(strtoupper($salon['code']))];
+    }
+
+    private static function sauvegarde_creer(array $d, array $u, array $salon): array
+    {
+        Sauvegardes::creer(strtoupper($salon['code']), 'manuelle', $u['identifiant']);
+        return [];
+    }
+
+    private static function sauvegarde_telecharger(array $d, array $u, array $salon): array
+    {
+        try { return Sauvegardes::fichier(self::texte($d, 'id', 40), strtoupper($salon['code'])); }
+        catch (SauvegardesErreur) { throw new Erreur('introuvable', 404); }
+    }
+
+    private static function sauvegarde_restaurer(array $d, array $u, array $salon): array
+    {
+        try {
+            Sauvegardes::restaurer(self::texte($d, 'id', 40), strtoupper($salon['code']), self::texte($d, 'confirme', 120), $u['identifiant']);
+        } catch (SauvegardesErreur $e) {
+            throw new Erreur($e->errCode === 'CONFIRMATION' ? 'confirmation' : 'restauration');
+        }
+        return [];
     }
 
     // ---------- outils ----------
@@ -266,7 +331,7 @@ final class Api
 
     private static function suspendu(array $s): bool { return $s['statut'] === 'suspendu'; }
 
-    private static function lectureSeule(array $s): bool
+    public static function lectureSeule(array $s): bool
     {
         return $s['statut'] === 'grace' || ($s['fin'] !== null && $s['fin'] < date('Y-m-d'));
     }

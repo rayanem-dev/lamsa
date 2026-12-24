@@ -6,9 +6,15 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# API d'administration JawlaDev (signée), et dossiers jamais servis.
+RewriteRule ^jawla-admin/v1/(ping|clients|evaluation|licence|sauvegardes|sauvegarde|restauration)/?$ jawla-admin.php [L]
+RewriteRule ^jawla-admin/v1/sauvegardes/S\d{14}[a-f0-9]{8}/fichier$ jawla-admin.php [L]
+RewriteRule ^jawla-admin/v1/telechargement/[a-f0-9]{32}$ jawla-admin.php [L]
+RewriteRule ^(data|src)(/|$) - [F,L]
+
 <IfModule mod_headers.c>
   # Toujours relire la page, le service worker, le manifeste et la version.
-  <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json)$">
+  <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json|naim-kb\.json|nouveautes\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   # La vitrine https://jawladev.com lit la version (et l'icône) de l'application : cette seule origine est autorisée.
@@ -28,7 +34,7 @@ Options -Indexes
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   # Politique de contenu (CSP) : à adapter à l'application (scripts, images, API Apps Script) puis à tester avec le parcours complet.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://naim.jawladev.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 </IfModule>
 # Jamais de fichiers de travail, de sauvegardes ni de fichiers cachés servis au public.
 <FilesMatch "(^\.|\.(md|yml|yaml|sh|log|bak|sql|lock|env|map)$)">

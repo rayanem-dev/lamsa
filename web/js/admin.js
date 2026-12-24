@@ -31,7 +31,7 @@ function rendre() {
 }
 function appliquer(l) { langue = l; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; rendre(); }
 BasDePage.monter({
-  nom: 'Lamsa', version: '2026.12.24.1', comparer: { urlSite: 'version.json' },
+  nom: 'Lamsa', version: '2026.12.24.2', comparer: { urlSite: 'version.json' },
   copyright: '© 2026 JawlaDev — Tous droits réservés', copyrightLien: { texte: 'JawlaDev', href: 'https://jawladev.com' },
   liens: [], actualiser: function () { location.reload(); },
   langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']], cle: 'lamsa', t: tPied, surLangue: appliquer

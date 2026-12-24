@@ -1,5 +1,5 @@
 'use strict';
-var VERSION = '2026.12.24.1';
+var VERSION = '2026.12.24.2';
 var jeton = localStorage.getItem('lamsa_jeton') || '';
 var moi = null;
 var vue = document.getElementById('vue');
@@ -89,6 +89,63 @@ var PAGES = {
   }
 };
 
+function sauvegarderFichier(r) {
+  var octets = Uint8Array.from(atob(r.base64), function (c) { return c.charCodeAt(0); });
+  var url = URL.createObjectURL(new Blob([octets], { type: r.mime }));
+  el('a', { href: url, download: r.nom }).click();
+  URL.revokeObjectURL(url);
+}
+
+PAGES.sauvegardes = function () {
+  appeler('sauvegardes_liste').then(function (r) {
+    var liste = el('div', { class: 'carte' });
+    if (!r.sauvegardes.length) liste.append(el('p', null, t('aucune_sauvegarde')));
+    r.sauvegardes.forEach(function (s) {
+      liste.append(el('div', { class: 'ligne' },
+        el('div', null, el('strong', null, new Date(s.date).toLocaleString(langue === 'ar' ? 'ar-DZ' : langue)),
+          el('div', { class: 'doux' }, t('type_' + s.type))),
+        el('span', { class: 'actions' },
+          el('button', { type: 'button', onclick: function () { appeler('sauvegarde_telecharger', { id: s.id }).then(sauvegarderFichier).catch(ignorer); } }, t('telecharger')),
+          el('button', { type: 'button', onclick: function () { confirmer(s.id); } }, t('restaurer')))));
+    });
+    var creer = el('button', { type: 'button', class: 'primaire', onclick: function () {
+      appeler('sauvegarde_creer').then(function () { rendre(); }).catch(ignorer);
+    } }, t('sauvegarder'));
+    var zone = el('div', null);
+    function confirmer(id) {
+      zone.replaceChildren(formulaire('restaurer', function (d) {
+        appeler('sauvegarde_restaurer', { id: id, confirme: d.confirme }).then(function () { oublier(); location.hash = ''; rendre(); message('restaure'); }).catch(ignorer);
+      }, champ('confirme', 'retaper_nom', { autocomplete: 'off' })));
+      zone.scrollIntoView();
+    }
+    vue.replaceChildren(el('h1', null, t('sauvegardes')), creer, zone, liste);
+  }).catch(ignorer);
+};
+
+// Aide intégrée (#aide, #aide/<id>) : les mêmes passages que naim-kb.json, ouverte avec ou sans connexion.
+function aide(id) {
+  var i = LANGUES.indexOf(langue);
+  var bloc = el('div', null, el('h1', null, t('aide')));
+  AIDE.forEach(function (a) {
+    bloc.append(el('details', { class: 'carte', id: a.id, open: a.id === id ? '' : false },
+      el('summary', null, a.titre[i]), el('p', null, a.texte[i])));
+  });
+  vue.replaceChildren(bloc);
+}
+
+// Lien reçu par e-mail : #invitation=<secret>.
+function invitation(secret) {
+  vue.replaceChildren(formulaire('enregistrer', function (d) {
+    api('invitation', { invitation: secret, nouveau: d.nouveau }).then(function (r) {
+      history.replaceState(null, '', location.pathname);
+      connexion();
+      vue.querySelector('[name=salon]').value = r.salon;
+      vue.querySelector('[name=identifiant]').value = r.identifiant;
+      message('compte_pret');
+    }).catch(function (e) { message(e.message, true); });
+  }, el('p', null, t('bienvenue')), champ('nouveau', 'nouveau_mdp', { type: 'password', autocomplete: 'new-password' })));
+}
+
 function nouveautes() {
   fetch('nouveautes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (n) {
     var bloc = el('div', null, el('h1', null, t('nouveautes')));
@@ -106,13 +163,21 @@ function rendre() {
   nav.replaceChildren();
   document.getElementById('titre').textContent = moi ? moi.salon.nom : 'LAMSA · لمسة';
   if (location.hash === '#nouveautes') return nouveautes();
+  if (location.hash.indexOf('#aide') === 0) {
+    nav.append(el('a', { href: '#accueil' }, t(moi ? 'accueil' : 'connexion')));
+    return aide(location.hash.slice(6));
+  }
+  if (location.hash.indexOf('#invitation=') === 0) return invitation(location.hash.slice(12));
   if (!moi) return connexion();
   if (moi.utilisateur.doit_changer) return vue.replaceChildren(el('p', { class: 'carte' }, t('changer_mdp')), formulaireMdp());
-  var pages = ['accueil'].concat(moi.utilisateur.role === 'gerante' ? ['equipe', 'salon'] : [], ['compte']);
+  var pages = ['accueil'].concat(moi.utilisateur.role === 'gerante' ? ['equipe', 'salon'] : [],
+    moi.utilisateur.role === 'gerante' && !moi.salon.demo ? ['sauvegardes'] : [], ['compte']);
   var page = location.hash.slice(1);
   if (pages.indexOf(page) < 0) page = 'accueil';
   pages.forEach(function (p) { nav.append(el('a', { href: '#' + p, 'aria-current': p === page ? 'page' : false }, t(p))); });
+  nav.append(el('a', { href: '#aide' }, t('aide')));
   if (moi.salon.lecture_seule) message('lecture_seule', true);
+  else if (moi.salon.demo) message('mode_demo');
   PAGES[page]();
 }
 
@@ -140,6 +205,7 @@ BasDePage.monter({
 });
 BoutonInstaller.monter({ cible: '#installer', icone: 'icons/icon-192.png', serviceWorker: 'sw.js' });
 ThemeDynamique.monter({ mode: 'travail', entete: '#entete' });
+Naim.monter({ app: 'lamsa', nomApp: 'Lamsa' });
 window.addEventListener('hashchange', rendre);
 
 langue = LANGUES.indexOf(document.documentElement.lang) < 0 ? 'fr' : document.documentElement.lang;

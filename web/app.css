@@ -19,4 +19,6 @@ h1{font-size:1.3rem}h2{font-size:1.05rem;margin:0}
 .doux{color:var(--doux);font-size:.85rem}.centre{text-align:center}
 a{color:var(--accent)}
 .logo{display:block;width:130px;margin:0 auto 12px;border-radius:24px}
+summary{cursor:pointer;font-weight:600}.actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 #message:empty{display:none}#message.erreur{color:var(--erreur)}
+html body.bdp-avec-prefs{padding-bottom:76px} /* place du bouton de Naïm, sous le pied de page */
