@@ -60,9 +60,14 @@ Réservation en ligne par lien ou QR : la demande reste « à confirmer » jusqu
 
 ## 7. Modèle de données multisite
 
-Un salon = ses propres tables (préfixe) ou sa base, comme l'exige le contrat vitrine. Le choix suivra celui de Mahd et Sijil **[à vérifier auprès de JawlaDev]**.
+Modèle commun aux applications JawlaDev, communiqué par la session JawlaDev (code de Mahd non relu, à confirmer au démarrage) :
 
-Commun (éditeur) : `salons`, `licences`, `evaluations`, `requetes_admin` (idempotence `X-JD-Idem`).
+- un salon = ses propres tables préfixées (`_t_<code>_`) ou sa propre base, au choix ;
+- annuaire des salons et licences dans des tables `_ms_*` de la base principale ;
+- console éditeur distincte (`admin.php`, compte suprême séparé) ;
+- le salon est choisi avant tout accès aux données (`Store::useTenant()`), d'après le code de connexion puis le jeton (`code.jeton`) ;
+- lecture seule pendant la période de grâce de la licence ;
+- la console JawlaDev ne lit que des statistiques de licence par `/jawla-admin/v1/clients` (signé HMAC).
 
 Par salon :
 
