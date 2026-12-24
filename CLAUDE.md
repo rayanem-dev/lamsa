@@ -1,0 +1,14 @@
+Lire d'abord docs/NOUVELLE-APPLICATION.md (règles du propriétaire, briques de `rayanem-dev/lib`, contrat avec la vitrine). Logo : `assets/logo-lamsa.webp` (bleu nuit et or, L calligraphié et lotus).
+
+# Lamsa / لمسة : salon de beauté et coiffure (vague 2)
+
+Répondre et écrire les commits en français. Interface FR (source) / EN / AR (RTL). PHP / MySQL multisite comme Mahd et Sijil ; servie sur `https://lamsa.jawladev.com/` (sous-domaine, base, boîte `lamsa@` : créés par le propriétaire). Dépôt privé ; la session « JawlaDev » (vitrine) coordonne et active la fiche à ton annonce « prête pour la vitrine ». Prix et offres : saisis par le propriétaire, jamais inventés ; aucune donnée réelle (clientes !) dans la démo ni les captures ; pas de photo de personne.
+
+## Mission
+Gestion de salon de beauté et de coiffure : **agenda et rendez-vous** (par employée, par poste, durées des prestations, détection de conflits, rappels au client), **fiches clientes** (historique des prestations, préférences, allergies / notes, forfaits et cartes de fidélité), **catalogue de prestations et produits**, **caisse et paiements** (espèces / acomptes / reçus numérotés), **commissions des employées**, **stock de produits** (réutiliser la logique de Jard : format universel d'inventaire), statistiques, page de **prise de rendez-vous** en ligne pour les clientes (lien / QR), liste d'attente. Contexte algérien : salons souvent de femmes, séparation des espaces, rendez-vous pris par téléphone / WhatsApp.
+
+## Réutilisation
+Briques de `lib` (basdepage, boutoninstaller, naim, themedynamique, sauvegardes multisites, hébergement) ; de Mahd : agenda, abonnements, rappels, paiements, QR (tu n'as peut-être pas accès à ces dépôts : demande-moi les passages utiles). Stock : format d'inventaire de Jard (en cours de définition). Version Android : PWA puis TWA (comme Siraj : dossier `android/`).
+
+## Première tâche (cadrage, sans lourd développement)
+Écris `docs/CAHIER-DES-CHARGES.md` (métiers, profils, écrans, modèle de données multisite, rappels, ce qui est à confirmer) puis envoie-moi un résumé court (session_01Gm8azKyuh7KwfEqA8TGYJD) avec tes questions au propriétaire (types de prestations en v1, rappels e-mail / WhatsApp prérédigé / SMS payant, prise de rendez-vous en ligne, commissions, etc.). Rien de lourd avant son accord.
