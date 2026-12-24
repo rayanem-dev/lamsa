@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/Store.php';
 require_once __DIR__ . '/Api.php';
 require_once __DIR__ . '/Demo.php';
-require_once __DIR__ . '/Creneaux.php';
+require_once dirname(__DIR__) . '/vendor/agenda/Creneaux.php';
 require_once __DIR__ . '/Metier.php';
 require_once __DIR__ . '/Sauvegardes.php';
 require_once __DIR__ . '/AdaptateurLamsa.php';
