@@ -1,6 +1,6 @@
 # Lamsa / لمسة : cahier des charges (cadrage)
 
-Statut : proposition à valider par le propriétaire. Aucun développement avant son accord. Les points marqués **[à confirmer]** sont repris au §9.
+Statut : validé. Réponses du propriétaire du 24/12, transmises par la session JawlaDev (§9). Développement lancé par lots (§10).
 
 ## 1. Objet
 
@@ -10,7 +10,7 @@ Application PHP / MySQL multisite, interface FR (source) / EN / AR (droite à ga
 
 ## 2. Métiers couverts
 
-Coiffure, esthétique (visage, épilation), onglerie, maquillage, soins du corps et hammam, forfaits mariée. Chaque salon crée ses propres catégories et prestations. Le catalogue de départ est **[à confirmer]**, sans aucun prix.
+Coiffure, esthétique (visage, épilation), onglerie, maquillage, soins du corps et hammam, forfaits mariée. Chaque salon crée ses propres catégories et prestations. La v1 propose coiffure, esthétique, onglerie et maquillage ; hammam et forfaits mariée viennent ensuite. Aucun prix prérempli.
 
 ## 3. Profils
 
@@ -42,19 +42,19 @@ Coiffure, esthétique (visage, épilation), onglerie, maquillage, soins du corps
 ## 5. Règles de gestion
 
 - **Conflits** : une employée et un poste ne peuvent pas être réservés deux fois sur le même créneau. Le contrôle est fait côté serveur, dans une transaction.
-- **Durées** : durée de la prestation, plus un temps de battement facultatif. Un temps de pose peut libérer l'employée **[à confirmer]**.
+- **Durées** : durée de la prestation, plus un temps de battement facultatif. Un temps de pose peut libérer l'employée, qui prend alors une autre cliente (réglable par prestation).
 - **Reçus** : numérotation continue par salon ; un reçu n'est jamais supprimé, il est annulé avec un motif.
-- **Acomptes** : rattachés au rendez-vous, déduits à l'encaissement. Sort en cas d'absence **[à confirmer]**.
-- **Commissions** : pourcentage ou montant fixe, par employée et par prestation, figé au moment de l'encaissement.
+- **Acomptes** : rattachés au rendez-vous, déduits à l'encaissement. L'acompte est facultatif ; le salon choisit la règle en cas d'absence.
+- **Commissions** : taux en pourcentage par employée (taux par défaut), avec exception par prestation ; montant fixe possible par prestation. Calcul sur le prix net (après remise), figé à l'encaissement, versé selon la période choisie par le salon. Tableau par employée et par mois.
 - **Montants** : en dinars, saisis par le salon.
 
 ## 6. Rappels et réservation
 
-Proposition pour la v1 :
+Pour la v1 :
 
 - **WhatsApp prérédigé** : un bouton ouvre le message prêt, que la réception envoie. Sans coût d'envoi.
 - **E-mail** automatique si la cliente en a donné un.
-- **SMS payant** : hors v1.
+- **SMS** : option désactivée par défaut, fournisseur configurable par le salon, activable plus tard. Aucun fournisseur ni coût n'est prérempli.
 
 Réservation en ligne par lien ou QR : la demande reste « à confirmer » jusqu'à la validation par le salon. Protection contre les abus : limite par numéro et par adresse IP. La page n'affiche jamais les noms des autres clientes.
 
@@ -96,22 +96,22 @@ Par salon :
 - Depuis Mahd (passages à demander) : agenda, abonnements, rappels, paiements, QR.
 - Aucun chevauchement des boutons flottants ; contrat vitrine complet avant « prête pour la vitrine ».
 
-## 9. Questions au propriétaire
+## 9. Décisions du propriétaire (24/12)
 
-| # | Question | Proposition |
+| # | Sujet | Décision |
 |---|---|---|
-| 1 | Quelles prestations en v1 ? | Coiffure, esthétique, onglerie, maquillage ; hammam et mariée ensuite |
-| 2 | Quels rappels ? | WhatsApp prérédigé et e-mail ; pas de SMS |
-| 3 | Réservation en ligne : directe ou à confirmer ? | À confirmer par le salon |
-| 4 | Commissions : quel calcul ? | Pourcentage ou montant fixe par prestation |
-| 5 | Acompte : obligatoire ? gardé en cas d'absence ? | Facultatif ; règle choisie par le salon |
-| 6 | Temps de pose (coloration) : l'employée peut-elle prendre une autre cliente ? | Oui, réglable par prestation |
-| 7 | Espaces séparés : femmes, hommes, enfants ? | Espaces libres, définis par le salon |
-| 8 | Stock : vente de produits aux clientes, en plus de la consommation ? | Les deux |
-| 9 | Forfaits et fidélité en v1 ? | Forfaits oui, points ensuite |
-| 10 | Un salon à plusieurs adresses ? | Une adresse en v1 |
+| 1 | Prestations v1 | Coiffure, esthétique, onglerie, maquillage ; hammam et mariée ensuite |
+| 2 | Rappels | WhatsApp prérédigé et e-mail ; SMS en option désactivée par défaut |
+| 3 | Réservation en ligne | Le salon confirme chaque demande |
+| 4 | Commissions | Pourcentage par employée, exception par prestation, montant fixe possible, sur le prix net |
+| 5 | Acompte | Facultatif, règle choisie par le salon |
+| 6 | Temps de pose | L'employée peut prendre une autre cliente, réglable |
+| 7 | Espaces | Libres, définis par le salon |
+| 8 | Stock | Consommation et vente aux clientes |
+| 9 | Forfaits / fidélité | Forfaits en v1, points ensuite |
+| 10 | Adresses | Une seule en v1 |
 
-## 10. Lots proposés (après accord)
+## 10. Lots
 
 1. Socle : multisite, connexion, rôles, trois langues, briques `lib`.
 2. Agenda, clientes, prestations.
