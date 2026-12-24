@@ -62,8 +62,7 @@ async function refus(cle, ...a) { assert.strictEqual((await appel(...a)).erreur,
     await refus('champ', 'public_demander', { ...demande, telephone: '12' });
     await ok('public_demander', demande);
     const [d] = (await ok('demandes', {}, g)).demandes;
-    await refus('conflit_employee', 'demande_accepter', { id: d.id, employee: lina }, g).catch(async () => {});
-    if ((await ok('demandes', {}, g)).demandes.length) await ok('demande_accepter', { id: d.id, employee: lina }, g);
+    await ok('demande_accepter', { id: d.id, employee: lina }, g);
     assert.strictEqual((await ok('demandes', {}, g)).demandes.length, 0);
     for (let i = 0; i < 4; i++) await appel('public_demander', { ...demande, heure: '11:00' });
     await refus('trop_essais', 'public_demander', { ...demande, heure: '11:00' });

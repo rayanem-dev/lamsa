@@ -114,8 +114,10 @@ Par salon :
 ## 10. Lots
 
 1. Socle : multisite, connexion, rôles, trois langues, briques `lib`.
-2. Agenda, clientes, prestations (livré ; horaires d’ouverture et fermetures à faire).
-3. Caisse, reçus, commissions.
-4. Réservation en ligne, rappels, liste d'attente.
-5. Stock, forfaits, statistiques.
-6. Contrat vitrine, kit commercial, Android.
+2. Agenda, clientes, prestations (livré ; horaires et fermetures livrés).
+3. Caisse, reçus, commissions (livré).
+4. Réservation en ligne, rappels, liste d'attente (livré).
+5. Stock, forfaits, statistiques (livré).
+6. Contrat vitrine, kit commercial (livrés), Android (dossier prêt, APK à construire après la mise en ligne).
+
+Reste : points de fidélité (après la v1), import / export du stock au format d'inventaire de Jard (format non encore défini).
