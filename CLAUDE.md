@@ -12,3 +12,12 @@ Briques de `lib` (basdepage, boutoninstaller, naim, themedynamique, sauvegardes 
 
 ## Première tâche (cadrage, sans lourd développement)
 Écris `docs/CAHIER-DES-CHARGES.md` (métiers, profils, écrans, modèle de données multisite, rappels, ce qui est à confirmer) puis envoie-moi un résumé court (session_01Gm8azKyuh7KwfEqA8TGYJD) avec tes questions au propriétaire (types de prestations en v1, rappels e-mail / WhatsApp prérédigé / SMS payant, prise de rendez-vous en ligne, commissions, etc.). Rien de lourd avant son accord.
+
+## Code, version et tests
+- `web/` est le seul dossier publié. API : `web/api.php` + `web/src/` ; droits vérifiés côté serveur ; le salon est choisi (`Store::useTenant`) avant tout accès.
+- `web/vendor/` : briques de `rayanem-dev/lib` copiées telles quelles, ne pas les modifier.
+- Traductions : `web/js/i18n.js`, `[fr, en, ar]` ; toute erreur du serveur doit y être.
+- Version `AAAA.MM.JJ.n` : `web/version.json`, `web/js/app.js`, `web/js/admin.js`, entrée en tête de `web/nouveautes.json`.
+- Tests sur une base MySQL / MariaDB de TEST, vide avant chacun (`LAMSA_DB_DSN`, `LAMSA_DB_USER`, `LAMSA_DB_PASS`) : `sh tests/api.sh` puis `node tests/ecrans.test.js`.
+- Installation : `LAMSA_EDITEUR_MDP=… php web/installer.php <identifiant>`, puis la console `admin.html` crée les salons.
+- Reste à faire avant « prête pour la vitrine » : `naim` + `naim-kb.json`, routes `/jawla-admin/v1`, sauvegardes, workflow FTPS (et `config.php` sur le serveur), démo.

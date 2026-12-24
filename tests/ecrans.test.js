@@ -1,0 +1,83 @@
+'use strict';
+// Parcours navigateur (Playwright) sur une base de TEST neuve : FR / EN / AR, clair / sombre, 390 px.
+const assert = require('assert');
+const { spawn, execFileSync } = require('child_process');
+const { chromium } = require('playwright');
+const PORT = 8766, BASE = `http://127.0.0.1:${PORT}/`;
+const MDP = 'mdp-de-test-1', NEUF = 'mdp-de-test-2', PHOTOS = process.env.PHOTOS || '';
+
+async function controle(page, ou) {
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+    const pb = await page.evaluate(() => {
+      const fixes = [...document.querySelectorAll('body *')].filter(e => {
+        const s = getComputedStyle(e), r = e.getBoundingClientRect();
+        return ['fixed', 'sticky'].includes(s.position) && s.pointerEvents !== 'none' && s.visibility !== 'hidden' && r.width && r.height;
+      });
+      const chev = [];
+      fixes.forEach((a, i) => fixes.slice(i + 1).forEach(b => {
+        if (a.contains(b) || b.contains(a)) return;
+        const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+        if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) chev.push(a.className + ' / ' + b.className);
+      }));
+      return { large: document.documentElement.scrollWidth > innerWidth, chev };
+    });
+    assert(!pb.large, ou + ' : défilement horizontal');
+    assert.deepStrictEqual(pb.chev, [], ou + ' : éléments flottants superposés');
+  }
+}
+
+(async () => {
+  execFileSync('php', ['web/installer.php', 'editeur'], { env: { ...process.env, LAMSA_EDITEUR_MDP: MDP } });
+  const serveur = spawn('php', ['-S', `127.0.0.1:${PORT}`, '-t', 'web'], { stdio: 'ignore' });
+  const nav = await chromium.launch();
+  try {
+    await new Promise(r => setTimeout(r, 700));
+    const page = await nav.newPage({ viewport: { width: 390, height: 780 } });
+    const erreurs = [];
+    page.on('pageerror', e => erreurs.push(e.message));
+    // themedynamique.json est facultatif (interrupteur posé par le propriétaire) : son absence est normale.
+    page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/themedynamique.json')) erreurs.push(r.status() + ' ' + r.url()); });
+    const photo = async n => { if (PHOTOS) await page.screenshot({ path: `${PHOTOS}/${n}.png` }); };
+
+    await page.goto(BASE + 'admin.html');
+    await page.fill('[name=identifiant]', 'editeur'); await page.fill('[name=mdp]', MDP);
+    await page.click('form button');
+    const creer = page.locator('form').last();
+    await creer.locator('[name=nom]').fill('Salon de test'); await creer.locator('[name=code]').fill('gamma');
+    await creer.locator('[name=identifiant]').fill('gerante'); await creer.locator('[name=mdp]').fill(MDP);
+    await creer.locator('button').click();
+    await page.getByText('Salon de test (gamma)').waitFor();
+    await controle(page, 'console éditeur');
+
+    await page.goto(BASE);
+    await page.locator('[name=salon]').waitFor();
+    assert(await page.getByRole('link', { name: /Essayer gratuitement/ }).count(), 'lien d’essai absent');
+    await controle(page, 'connexion'); await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await photo('connexion');
+    await page.fill('[name=salon]', 'gamma'); await page.fill('[name=identifiant]', 'gerante'); await page.fill('[name=mdp]', MDP);
+    await page.click('#vue form button');
+    await page.locator('[name=ancien]').waitFor(); await controle(page, 'changement imposé');
+    await page.fill('[name=ancien]', MDP); await page.fill('[name=nouveau]', NEUF);
+    await page.click('#vue form button');
+    await page.locator('#nav a[href="#equipe"]').waitFor();
+
+    for (const l of ['fr', 'en', 'ar']) {
+      await page.locator(`select:has(option[value="ar"])`).last().selectOption(l);
+      for (const p of ['accueil', 'equipe', 'salon', 'compte', 'nouveautes']) {
+        await page.evaluate(p => { location.hash = p; }, p);
+        await page.waitForTimeout(350);
+        assert(await page.locator('#vue > *').count(), p + ' vide');
+        await controle(page, l + ' ' + p);
+      }
+      assert.strictEqual(await page.getAttribute('html', 'dir'), l === 'ar' ? 'rtl' : 'ltr');
+      const pied = { fr: 'nouveautés', en: 'what’s new', ar: 'الجديد' }[l];
+      assert((await page.locator('body').innerText()).includes(pied), l + ' : pied de page non traduit');
+    }
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; location.hash = 'equipe'; });
+    await page.waitForTimeout(350); await photo('equipe-ar');
+    assert.deepStrictEqual(erreurs, []);
+    console.log('Écrans : tout passe.');
+  } finally {
+    await nav.close(); serveur.kill();
+  }
+})().catch(e => { console.error(e.message); process.exit(1); });

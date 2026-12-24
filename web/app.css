@@ -1,0 +1,22 @@
+:root{--fond:#f7f4ef;--carte:#fff;--texte:#1f2a3b;--doux:#646c7c;--trait:#e2dacd;--accent:#1f2a3b;--sur:#fff;--or:#c89b62;--erreur:#a32c2c;
+ --bdp-accent:var(--accent);--bdp-on-accent:var(--sur);--bdp-card:var(--carte);--bdp-ink:var(--texte);--bdp-muted:var(--doux);--bdp-line:var(--trait);--bi-main:#1f2a3b;--bi-accent2:#9a7040}
+:root[data-theme=dark]{--fond:#111826;--carte:#1b2436;--texte:#eef0f5;--doux:#a3acbd;--trait:#2d384d;--accent:#d6ac75;--sur:#111826;--erreur:#ff9b9b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--carte);border-bottom:2px solid var(--or)}
+header img{width:36px;height:36px;border-radius:8px}
+header strong{margin-inline-end:auto;min-width:0;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:6px;max-width:560px;margin:auto;padding:10px 14px 0}
+nav a{padding:7px 12px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);color:var(--texte);text-decoration:none}
+nav a[aria-current]{background:var(--accent);color:var(--sur)}
+main{max-width:560px;margin:auto;padding:12px 14px 24px}
+h1{font-size:1.3rem}h2{font-size:1.05rem;margin:0}
+.carte{display:flex;flex-direction:column;gap:10px;background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:14px;margin:0 0 12px}
+#vue label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+#vue input,#vue select,#vue button{font:inherit;color:var(--texte);background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:9px 11px;min-width:0}
+#vue button{cursor:pointer}#vue .primaire{background:var(--accent);color:var(--sur);border-color:var(--accent)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.doux{color:var(--doux);font-size:.85rem}.centre{text-align:center}
+a{color:var(--accent)}
+.logo{display:block;width:130px;margin:0 auto 12px;border-radius:24px}
+#message:empty{display:none}#message.erreur{color:var(--erreur)}
