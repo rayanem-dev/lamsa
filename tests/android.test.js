@@ -10,6 +10,7 @@ assert.strictEqual(t.appVersionCode, (a % 100) * 1000000 + m * 10000 + j * 100 +
 assert.strictEqual(t.themeColor.toLowerCase(), JSON.parse(lire('web/manifest.json')).theme_color.toLowerCase());
 assert(!/github\.io|raw\.githubusercontent|pompa/i.test(JSON.stringify(t)));
 assert(!fs.readdirSync(path.join(R, 'android')).some(f => /\.(keystore|jks|p12|pfx)$/i.test(f)));
+assert.strictEqual(t.enableSiteSettingsShortcut, true);
 assert.strictEqual(generer('# vide\n'), null);
 assert.throws(() => generer('AB:CD'));
 assert.strictEqual(generer(Array(32).fill('0a').join(':'))[0].target.package_name, 'com.jawladev.lamsa');

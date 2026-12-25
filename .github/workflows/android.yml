@@ -35,6 +35,8 @@ jobs:
           mkdir build-android && cp android/twa-manifest.json build-android/ && cd build-android
           echo "$KEYSTORE_B64" | base64 -d > lamsa-android.keystore
           node -e "const f='twa-manifest.json',m=JSON.parse(require('fs').readFileSync(f));m.signingKey.alias=process.env.KEY_ALIAS;require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
+          # Sans ce raccourci, une activité activée au démarrage manque au manifeste et l'APK plante.
+          grep -q '"enableSiteSettingsShortcut": true' twa-manifest.json
           yes | bubblewrap update --skipVersionUpgrade
           # Le modèle de Bubblewrap cite jcenter (service fermé) : remplacé par Maven Central.
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
