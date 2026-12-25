@@ -1,5 +1,5 @@
 'use strict';
-var VERSION = '2026.12.24.3';
+var VERSION = '2026.12.25.1';
 var jeton = localStorage.getItem('lamsa_jeton') || '';
 var moi = null;
 var vue = document.getElementById('vue');
@@ -167,8 +167,10 @@ function rendre() {
   if (location.hash.indexOf('#invitation=') === 0) return invitation(location.hash.slice(12));
   if (!moi) return connexion();
   if (moi.utilisateur.doit_changer) return vue.replaceChildren(el('p', { class: 'carte' }, t('changer_mdp')), formulaireMdp());
-  var pages = ['accueil', 'agenda', 'clientes', 'prestations'].concat(moi.utilisateur.role === 'gerante' ? ['equipe', 'salon'] : [],
-    moi.utilisateur.role === 'gerante' && !moi.salon.demo ? ['sauvegardes'] : [], ['compte']);
+  var role = moi.utilisateur.role;
+  var pages = ['accueil', 'agenda'].concat(role !== 'employee' ? ['demandes', 'caisse'] : [], ['clientes', 'prestations', 'forfaits', 'stock', 'commissions'],
+    role === 'gerante' ? ['statistiques', 'equipe', 'salon', 'reglages'] : [],
+    role === 'gerante' && !moi.salon.demo ? ['sauvegardes'] : [], ['compte']);
   var page = location.hash.slice(1);
   if (pages.indexOf(page) < 0) page = 'accueil';
   pages.forEach(function (p) { nav.append(el('a', { href: '#' + p, 'aria-current': p === page ? 'page' : false }, t(p))); });

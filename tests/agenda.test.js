@@ -15,7 +15,7 @@ async function ok(...a) { const r = await appel(...a); assert(r.ok, a[0] + ' : '
 async function refus(cle, ...a) { assert.strictEqual((await appel(...a)).erreur, cle, a[0] + ' ' + JSON.stringify(a[1])); }
 
 (async () => {
-  execFileSync('php', ['-r', `require 'web/src/Creneaux.php';
+  execFileSync('php', ['-r', `require 'web/vendor/agenda/Creneaux.php';
     [$o, $f] = Creneaux::occupation(0, [['duree'=>90,'pose_debut'=>30,'pose'=>30]]);
     if ($o !== [[0,30],[60,90]] || $f !== 90) exit(1);
     if (Creneaux::chevauche([[0,30]], [[30,60]])) exit(2);

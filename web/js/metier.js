@@ -39,13 +39,17 @@ PAGES.agenda = function () {
       var c = el('div', { class: 'carte rdv statut-' + x.statut },
         el('div', { class: 'ligne' }, el('strong', null, x.debut.slice(11, 16) + ' – ' + x.fin.slice(11, 16)), el('span', { class: 'doux' }, t('rdv_' + x.statut))),
         el('div', null, x.cliente_nom + ' · ' + x.prestations),
-        el('div', { class: 'doux' }, x.employee_nom + (x.poste_nom ? ' · ' + x.poste_nom : '') + (x.note ? ' · ' + x.note : '')));
+        el('div', { class: 'doux' }, x.employee_nom + (x.poste_nom ? ' · ' + x.poste_nom : '') + (x.note ? ' · ' + x.note : '') + (x.acompte ? ' · ' + t('acompte') + ' ' + x.acompte + ' ' + t('da') : '')));
       if (x.allergies) c.append(el('div', { class: 'erreur' }, '⚠ ' + x.allergies));
       if (peutGerer() && (x.statut === 'prevu' || x.statut === 'confirme')) {
         var actions = el('div', { class: 'actions' });
         (x.statut === 'prevu' ? ['confirme', 'fait', 'absent', 'annule'] : ['fait', 'absent', 'annule']).forEach(function (s) {
           actions.append(bouton('action_' + s, function () { appeler('rdv_statut', { id: x.id, statut: s }).then(rendre).catch(ignorer); }));
         });
+        actions.append(bouton('encaisser', function () { encaisser(x.id); }, 'primaire'), bouton('action_acompte', function () {
+          var v = prompt(t('montant'), x.acompte || '');
+          if (v !== null) appeler('acompte', { id: x.id, montant: v }).then(rendre).catch(ignorer);
+        }));
         if (x.rappels && x.telephone) actions.append(lienWa(x));
         if (x.rappels && x.email && !moi.salon.demo) actions.append(bouton('rappel_email', function () {
           appeler('rdv_rappel_email', { id: x.id }).then(function () { message('envoye'); }).catch(ignorer);

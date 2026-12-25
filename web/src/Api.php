@@ -38,6 +38,35 @@ final class Api
         'rdv_creer' => [['gerante', 'reception'], true],
         'rdv_statut' => [['gerante', 'reception'], true],
         'rdv_rappel_email' => [['gerante', 'reception'], true],
+        'reglages' => [['gerante'], false],
+        'reglages_enregistrer' => [['gerante'], true],
+        'fermeture_ajouter' => [['gerante'], true],
+        'fermeture_retirer' => [['gerante'], true],
+        'produit_enregistrer' => [['gerante'], true],
+        'produit_retirer' => [['gerante'], true],
+        'forfait_enregistrer' => [['gerante'], true],
+        'forfait_retirer' => [['gerante'], true],
+        'commission_reglages' => [['gerante'], false],
+        'commission_taux' => [['gerante'], true],
+        'commission_regle' => [['gerante'], true],
+        'statistiques' => [['gerante'], false],
+        'recu_annuler' => [['gerante'], true],
+        'demandes' => [['gerante', 'reception'], false],
+        'demande_accepter' => [['gerante', 'reception'], true],
+        'demande_refuser' => [['gerante', 'reception'], true],
+        'attente' => [['gerante', 'reception'], false],
+        'attente_ajouter' => [['gerante', 'reception'], true],
+        'attente_retirer' => [['gerante', 'reception'], true],
+        'stock_mouvement' => [['gerante', 'reception'], true],
+        'forfaits_cliente' => [['gerante', 'reception'], false],
+        'acompte' => [['gerante', 'reception'], true],
+        'caisse_preparer' => [['gerante', 'reception'], false],
+        'recu_creer' => [['gerante', 'reception'], true],
+        'recu_lire' => [['gerante', 'reception'], false],
+        'caisse_jour' => [['gerante', 'reception'], false],
+        'commissions' => [self::ROLES, false],
+        'produits' => [self::ROLES, false],
+        'forfaits' => [self::ROLES, false],
         'sauvegardes_liste' => [['gerante'], false],
         'sauvegarde_creer' => [['gerante'], false],
         'sauvegarde_telecharger' => [['gerante'], false],
@@ -48,13 +77,16 @@ final class Api
     private const RESERVES = ['admin', 'demo', 'tous'];
     /** Actions refusées à la démonstration publique. */
     private const HORS_DEMO = ['mot_de_passe', 'equipe_ajouter', 'equipe_modifier', 'sauvegardes_liste', 'sauvegarde_creer',
-        'sauvegarde_telecharger', 'sauvegarde_restaurer'];
+        'sauvegarde_telecharger', 'sauvegarde_restaurer', 'commission_taux'];
 
     public static function repondre(string $action, array $d, string $jeton, string $ip): array
     {
         if ($action === 'connexion') return self::connexion($d, $ip);
         if ($action === 'editeur_connexion') return self::editeurConnexion($d, $ip);
         if ($action === 'invitation') return self::invitation($d, $ip);
+        if ($action === 'public_info') return Accueil::public_info($d);
+        if ($action === 'public_creneaux') return Accueil::public_creneaux($d);
+        if ($action === 'public_demander') return Accueil::public_demander($d, $ip);
         if (str_starts_with($action, 'editeur_')) return self::editeur($action, $d, $jeton);
         if (!isset(self::ACTIONS[$action])) throw new Erreur('action_inconnue', 404);
 
@@ -67,7 +99,9 @@ final class Api
         if ($ecrit && self::lectureSeule($salon)) throw new Erreur('lecture_seule', 403);
 
         if ($salon['code'] === 'demo' && in_array($action, self::HORS_DEMO, true)) throw new Erreur('demo', 403);
-        $r = method_exists(Metier::class, $action) ? Metier::$action($d, $u, $salon) : self::$action($d, $u, $salon, $empreinte);
+        $classe = 'Api';
+        foreach ([Metier::class, Accueil::class, Caisse::class] as $c) if (method_exists($c, $action)) $classe = $c;
+        $r = $classe === 'Api' ? self::$action($d, $u, $salon, $empreinte) : $classe::$action($d, $u, $salon);
         if ($ecrit) self::journal($u['identifiant'], $action);
         return $r;
     }
@@ -85,6 +119,7 @@ final class Api
         $u = false;
         if ($salon) {
             Store::useTenant($salon);
+            Store::migrer();
             $u = Store::q('SELECT * FROM {t}utilisateurs WHERE identifiant=? AND actif=1', [$id])->fetch();
         }
         // Même travail et même message que le compte existe ou non.
@@ -111,6 +146,7 @@ final class Api
         $salon = Store::ms('SELECT * FROM _ms_salons WHERE code=?', [$code])->fetch();
         if (!$salon) throw new Erreur('session', 401);
         Store::useTenant($salon);
+        Store::migrer();
         $h = hash('sha256', $secret);
         $u = Store::q('SELECT u.* FROM {t}sessions s JOIN {t}utilisateurs u ON u.id=s.utilisateur
                        WHERE s.jeton=? AND s.expire>? AND u.actif=1', [$h, time()])->fetch();
@@ -280,7 +316,7 @@ final class Api
     public static function creerSalon(string $code, string $nom, string $base, string $id, string $mdp): void
     {
         Store::useTenant(['code' => $code, 'base' => $base]);
-        Store::installerSalon();
+        Store::migrer();
         Store::q('REPLACE INTO {t}utilisateurs (identifiant, nom, role, mdp) VALUES (?,?,\'gerante\',?)',
             [$id, $id, password_hash($mdp, PASSWORD_DEFAULT)]);
         Store::ms('INSERT INTO _ms_salons (code, nom, base, debut, cree) VALUES (?,?,?,CURDATE(),NOW())', [$code, $nom, $base]);
@@ -356,13 +392,15 @@ final class Api
     }
 
     /** 5 échecs en 15 minutes bloquent la combinaison adresse + compte. */
-    private static function frein(string $c): string
+    public static function frein(string $c): string
     {
         $cle = hash('sha256', $c);
         Store::ms('DELETE FROM _ms_tentatives WHERE debut<?', [time() - 900]);
         if ((int) Store::ms('SELECT n FROM _ms_tentatives WHERE cle=?', [$cle])->fetchColumn() >= 5) throw new Erreur('trop_essais', 429);
         return $cle;
     }
+
+    public static function compter(string $cle): void { self::echec($cle); }
 
     private static function echec(string $cle): void
     {

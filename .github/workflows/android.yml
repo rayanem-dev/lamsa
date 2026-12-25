@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
+        with: { packages: '' } # le paquet « tools », demandé par défaut, n'existe plus
       - name: Vérifier la présence des secrets
         env: { K: '${{ secrets.ANDROID_KEYSTORE_B64 }}', P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}', A: '${{ secrets.ANDROID_KEY_ALIAS }}', Q: '${{ secrets.ANDROID_KEY_PASSWORD }}' }
         run: |
@@ -24,16 +25,26 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          # SDK : Bubblewrap 1.28 exige build-tools 36.1.0 et un dossier « tools » (ou « bin ») à la racine du SDK.
+          # SDK : Bubblewrap 1.28.1 exige build-tools 36.1.0, et bin/ (sdkmanager) avec lib/ à la racine du SDK.
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0" > /dev/null
-          mkdir -p "$ANDROID_HOME/tools"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/lib" "$ANDROID_HOME/lib"
+          test -x "$ANDROID_HOME/bin/sdkmanager"
           mkdir -p ~/.bubblewrap && printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
           npm i -g @bubblewrap/cli@1.28.1
           mkdir build-android && cp android/twa-manifest.json build-android/ && cd build-android
           echo "$KEYSTORE_B64" | base64 -d > lamsa-android.keystore
           node -e "const f='twa-manifest.json',m=JSON.parse(require('fs').readFileSync(f));m.signingKey.alias=process.env.KEY_ALIAS;require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
+          # Sans ce raccourci, une activité activée au démarrage manque au manifeste et l'APK plante.
+          grep -q '"enableSiteSettingsShortcut": true' twa-manifest.json
           yes | bubblewrap update --skipVersionUpgrade
+          # Le modèle de Bubblewrap cite jcenter (service fermé) : remplacé par Maven Central.
+          sed -i 's/jcenter()/mavenCentral()/' build.gradle
+          ! grep -q jcenter build.gradle
+          # R8 renomme une classe d'androidbrowserhelper : l'APK plante au lancement. Minification désactivée.
+          sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          ! grep -rq 'minifyEnabled true' build.gradle app/build.gradle
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
       - uses: actions/upload-artifact@v4

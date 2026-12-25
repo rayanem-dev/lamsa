@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "appli": "lamsa",
- "version": "2026.12.24.3",
+ "version": "2026.12.25.1",
  "passages": [
   {
    "id": "connexion",
@@ -289,6 +289,174 @@
    "titre": "كيف أنشئ الخدمات وأماكن العمل؟",
    "texte": "في « الخدمات » أدخل الاسم والفئة والمدة وعند الحاجة وقت التثبيت والسعر. ثم أضف أماكن العمل.",
    "url": "#aide/prestations",
+   "audience": "responsable"
+  },
+  {
+   "id": "encaisser",
+   "langue": "fr",
+   "titre": "Comment encaisser une cliente ?",
+   "texte": "Depuis l’agenda ou la « Caisse », touchez « Encaisser », vérifiez les lignes, la remise et le mode de paiement. Le reçu est numéroté et imprimable.",
+   "url": "#aide/encaisser",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "encaisser",
+   "langue": "en",
+   "titre": "How do I take a payment?",
+   "texte": "From the calendar or the “Till”, tap “Take payment”, check the lines, discount and payment method. The receipt is numbered and printable.",
+   "url": "#aide/encaisser",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "encaisser",
+   "langue": "ar",
+   "titre": "كيف أحصّل من زبونة؟",
+   "texte": "من المواعيد أو « الصندوق » اضغط على « تحصيل » وراجع الأسطر والتخفيض وطريقة الدفع. الوصل مرقم وقابل للطباعة.",
+   "url": "#aide/encaisser",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "annuler-recu",
+   "langue": "fr",
+   "titre": "Comment corriger un reçu erroné ?",
+   "texte": "Ouvrez le reçu dans « Caisse » et annulez-le avec un motif. Il reste visible, le stock et les séances sont rendus. Créez ensuite le bon reçu.",
+   "url": "#aide/annuler-recu",
+   "audience": "responsable"
+  },
+  {
+   "id": "annuler-recu",
+   "langue": "en",
+   "titre": "How do I fix a wrong receipt?",
+   "texte": "Open the receipt in “Till” and cancel it with a reason. It stays visible, stock and sessions are returned. Then create the correct one.",
+   "url": "#aide/annuler-recu",
+   "audience": "responsable"
+  },
+  {
+   "id": "annuler-recu",
+   "langue": "ar",
+   "titre": "كيف أصحح وصلا خاطئا؟",
+   "texte": "افتح الوصل في « الصندوق » وألغه مع ذكر السبب. يبقى ظاهرا ويُسترجع المخزون والحصص. ثم أنشئ الوصل الصحيح.",
+   "url": "#aide/annuler-recu",
+   "audience": "responsable"
+  },
+  {
+   "id": "commissions",
+   "langue": "fr",
+   "titre": "Comment sont calculées les commissions ?",
+   "texte": "Sur le prix net après remise : taux par défaut de l’employée, ou exception par prestation en pourcentage ou montant fixe. Le montant est figé à l’encaissement.",
+   "url": "#aide/commissions",
+   "audience": "responsable"
+  },
+  {
+   "id": "commissions",
+   "langue": "en",
+   "titre": "How are commissions calculated?",
+   "texte": "On the net price after discount: the staff default rate, or a per-service exception as percentage or fixed amount. The amount is frozen at payment.",
+   "url": "#aide/commissions",
+   "audience": "responsable"
+  },
+  {
+   "id": "commissions",
+   "langue": "ar",
+   "titre": "كيف تُحسب العمولات؟",
+   "texte": "على السعر الصافي بعد التخفيض: النسبة الافتراضية للموظفة أو استثناء حسب الخدمة بنسبة أو مبلغ ثابت. يثبت المبلغ عند التحصيل.",
+   "url": "#aide/commissions",
+   "audience": "responsable"
+  },
+  {
+   "id": "stock",
+   "langue": "fr",
+   "titre": "Comment suivre le stock des produits ?",
+   "texte": "Dans « Stock », enregistrez les entrées, les sorties et les inventaires. Une vente en caisse retire la quantité toute seule et le seuil signale un stock bas.",
+   "url": "#aide/stock",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "stock",
+   "langue": "en",
+   "titre": "How do I track product stock?",
+   "texte": "In “Stock”, record stock in, stock out and counts. A till sale removes the quantity automatically and the alert level flags low stock.",
+   "url": "#aide/stock",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "stock",
+   "langue": "ar",
+   "titre": "كيف أتابع مخزون المنتجات؟",
+   "texte": "في « المخزون » سجّل الدخول والخروج والجرد. البيع في الصندوق يخصم الكمية تلقائيا وحد التنبيه يشير إلى المخزون المنخفض.",
+   "url": "#aide/stock",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "forfaits",
+   "langue": "fr",
+   "titre": "Comment fonctionnent les forfaits ?",
+   "texte": "La gérante crée le forfait. Il se vend à la caisse à une cliente, puis chaque séance se choisit à l’encaissement jusqu’à épuisement.",
+   "url": "#aide/forfaits",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "forfaits",
+   "langue": "en",
+   "titre": "How do packages work?",
+   "texte": "The manager creates the package. It is sold at the till to a client, then each session is picked at payment until none is left.",
+   "url": "#aide/forfaits",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "forfaits",
+   "langue": "ar",
+   "titre": "كيف تعمل الباقات؟",
+   "texte": "تنشئ المسيّرة الباقة ثم تباع في الصندوق لزبونة، وتُختار كل حصة عند التحصيل حتى تنفد.",
+   "url": "#aide/forfaits",
+   "audience": "utilisateur"
+  },
+  {
+   "id": "reservation",
+   "langue": "fr",
+   "titre": "Comment ouvrir la réservation en ligne ?",
+   "texte": "Dans « Réglages », saisissez les horaires puis cochez la réservation en ligne. Partagez le lien ou le QR code ; chaque demande attend votre confirmation.",
+   "url": "#aide/reservation",
+   "audience": "responsable"
+  },
+  {
+   "id": "reservation",
+   "langue": "en",
+   "titre": "How do I open online booking?",
+   "texte": "In “Settings”, enter opening hours then tick online booking. Share the link or QR code; every request waits for your confirmation.",
+   "url": "#aide/reservation",
+   "audience": "responsable"
+  },
+  {
+   "id": "reservation",
+   "langue": "ar",
+   "titre": "كيف أفتح الحجز عبر الإنترنت؟",
+   "texte": "في « الإعدادات » أدخل أوقات العمل ثم فعّل الحجز. شارك الرابط أو رمز QR، وكل طلب ينتظر تأكيدك.",
+   "url": "#aide/reservation",
+   "audience": "responsable"
+  },
+  {
+   "id": "rappels-auto",
+   "langue": "fr",
+   "titre": "Comment envoyer les rappels automatiquement ?",
+   "texte": "Cochez les rappels automatiques dans « Réglages ». Les clientes d’accord reçoivent un e-mail la veille, et un SMS si vous activez l’option avec votre fournisseur.",
+   "url": "#aide/rappels-auto",
+   "audience": "responsable"
+  },
+  {
+   "id": "rappels-auto",
+   "langue": "en",
+   "titre": "How do I send reminders automatically?",
+   "texte": "Tick automatic reminders in “Settings”. Clients who agreed get an e-mail the day before, and an SMS if you enable it with your provider.",
+   "url": "#aide/rappels-auto",
+   "audience": "responsable"
+  },
+  {
+   "id": "rappels-auto",
+   "langue": "ar",
+   "titre": "كيف أرسل التذكير تلقائيا؟",
+   "texte": "فعّل التذكير التلقائي في « الإعدادات ». تتلقى الزبونات الموافقات بريدا قبل يوم، ورسالة قصيرة إن فعّلت الخيار مع مزودك.",
+   "url": "#aide/rappels-auto",
    "audience": "responsable"
   }
  ]
