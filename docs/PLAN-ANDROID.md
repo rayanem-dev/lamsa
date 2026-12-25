@@ -1,6 +1,6 @@
 # Lamsa : plan Android (PWA puis TWA)
 
-Aligné sur le modèle de Pompa (`docs/reference/pompa-android/`). La configuration est prête dans `android/` ; rien n'est compilé.
+Modèle TWA (Bubblewrap). La configuration est prête dans `android/` ; le workflow « Android (APK d'essai) » construit un APK de débogage sans clé du propriétaire.
 
 ## Étape 1 : PWA (lot 1, en cours)
 - `manifest.json`, icônes 192 / 512 / maskable, `sw.js` à la racine, bouton « Installer » (`boutoninstaller`).

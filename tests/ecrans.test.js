@@ -143,6 +143,29 @@ async function controle(page, ou) {
     await controle(page, 'sauvegardes avec une ligne');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await photo('sauvegardes-ar');
+    // réception et employée (démo) : chaque écran de leur menu, dans les trois langues
+    for (const compte of ['demo-reception', 'demo-employee']) {
+      const p = await nav.newPage({ viewport: { width: 390, height: 780 } });
+      await p.route('https://naim.jawladev.com/**', r => r.abort());
+      p.on('pageerror', e => erreurs.push(e.message));
+      p.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/themedynamique.json')) erreurs.push(compte + ' ' + r.status() + ' ' + r.url()); });
+      await p.goto(BASE);
+      await p.fill('[name=salon]', 'demo'); await p.fill('[name=identifiant]', compte); await p.fill('[name=mdp]', 'demo');
+      await p.click('#vue form button');
+      await p.locator('#nav a[href="#agenda"]').waitFor();
+      const menu = await p.locator('#nav a').evaluateAll(a => a.map(x => x.getAttribute('href').slice(1)));
+      for (const interdit of ['equipe', 'reglages', 'statistiques', 'sauvegardes']) assert(!menu.includes(interdit), compte + ' voit ' + interdit);
+      for (const l of ['fr', 'en', 'ar']) {
+        await p.locator(`select:has(option[value="ar"])`).last().selectOption(l);
+        for (const e of menu) {
+          await p.evaluate(e => { location.hash = e; }, e);
+          await p.waitForTimeout(350);
+          assert(await p.locator('#vue > *').count(), compte + ' ' + e + ' vide');
+          await controle(p, compte + ' ' + l + ' ' + e);
+        }
+      }
+      await p.close();
+    }
     assert.deepStrictEqual(erreurs, []);
     console.log('Écrans : tout passe.');
   } finally {

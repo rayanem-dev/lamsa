@@ -4,12 +4,9 @@ Application de l'écosystème JawlaDev. Voir `CLAUDE.md`.
 
 Cahier des charges : `docs/CAHIER-DES-CHARGES.md`. Maquette : `docs/maquette/index.html`.
 
-## Mise en ligne (propriétaire)
+## Mise en ligne
 
-1. Créer le sous-domaine `lamsa.jawladev.com`, la base MySQL et la boîte `lamsa@jawladev.com`.
-2. Saisir les secrets GitHub et la variable `FTP_DIR` (liste en tête de `.github/workflows/hebergement.yml`), puis lancer le workflow « hébergement ».
-3. Installer l'éditeur (`web/installer.php`), créer les salons dans `admin.html`.
-4. Ajouter la tâche planifiée horaire des rappels : `php cron.php`.
+Liste complète des gestes du propriétaire : `docs/MISE-EN-LIGNE.md`.
 
 ## Kit commercial
 

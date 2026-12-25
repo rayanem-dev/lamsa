@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Contrat docs/reference/API-ADMIN-APPS.md : licences seulement, jamais de donnée métier ni de mot de passe. */
+/** Contrat d'administration de la vitrine (v1) : licences seulement, jamais de donnée métier ni de mot de passe. */
 final class ClientsConsole
 {
     private static function client(array $s): array

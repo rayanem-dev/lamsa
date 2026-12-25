@@ -17,6 +17,10 @@ for (const f of fs.readdirSync(__dirname + '/../web/src')) {
   }
 }
 
+for (const [cle, v] of Object.entries(I18N)) {
+  if (Array.isArray(v)) assert(v.length === 3 && v.every(x => typeof x === 'string' && x.trim()), 'traduction incomplète : ' + cle);
+}
+
 async function appel(action, d = {}, jeton = '') {
   const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Lamsa-Jeton': jeton }, body: JSON.stringify({ action, ...d }) });
   return r.json();
