@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
+        with: { packages: '' } # le paquet « tools », demandé par défaut, n'existe plus
       - name: Vérifier la présence des secrets
         env: { K: '${{ secrets.ANDROID_KEYSTORE_B64 }}', P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}', A: '${{ secrets.ANDROID_KEY_ALIAS }}', Q: '${{ secrets.ANDROID_KEY_PASSWORD }}' }
         run: |
