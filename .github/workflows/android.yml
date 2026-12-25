@@ -24,10 +24,12 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          # SDK : Bubblewrap 1.28 exige build-tools 36.1.0 et un dossier « tools » (ou « bin ») à la racine du SDK.
+          # SDK : Bubblewrap 1.28.1 exige build-tools 36.1.0, et bin/ (sdkmanager) avec lib/ à la racine du SDK.
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0" > /dev/null
-          mkdir -p "$ANDROID_HOME/tools"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/lib" "$ANDROID_HOME/lib"
+          test -x "$ANDROID_HOME/bin/sdkmanager"
           mkdir -p ~/.bubblewrap && printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
           npm i -g @bubblewrap/cli@1.28.1
           mkdir build-android && cp android/twa-manifest.json build-android/ && cd build-android
