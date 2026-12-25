@@ -39,6 +39,9 @@ jobs:
           # Le modèle de Bubblewrap cite jcenter (service fermé) : remplacé par Maven Central.
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           ! grep -q jcenter build.gradle
+          # R8 renomme une classe d'androidbrowserhelper : l'APK plante au lancement. Minification désactivée.
+          sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          ! grep -rq 'minifyEnabled true' build.gradle app/build.gradle
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
       - uses: actions/upload-artifact@v4
