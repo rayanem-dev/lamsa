@@ -36,6 +36,9 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > lamsa-android.keystore
           node -e "const f='twa-manifest.json',m=JSON.parse(require('fs').readFileSync(f));m.signingKey.alias=process.env.KEY_ALIAS;require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
           yes | bubblewrap update --skipVersionUpgrade
+          # Le modèle de Bubblewrap cite jcenter (service fermé) : remplacé par Maven Central.
+          sed -i 's/jcenter()/mavenCentral()/' build.gradle
+          ! grep -q jcenter build.gradle
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
       - uses: actions/upload-artifact@v4
