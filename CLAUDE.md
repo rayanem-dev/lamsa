@@ -24,4 +24,4 @@ Briques de `lib` (basdepage, boutoninstaller, naim, themedynamique, sauvegardes 
 - Rappels automatiques : tâche planifiée toutes les heures sur l'hébergement (`php cron.php`). Nouvelles colonnes : `Store::migrer` (augmenter `SCHEMA`).
 - Fusion (règle du propriétaire, 25/12) : chaque livraison est fusionnée sur `main` sans redemander, tests verts d'abord. La publication (workflows) reste manuelle.
 - Publication : `.github/workflows/hebergement.yml`, lancement manuel. Android : `android/`.
-- Reste à faire avant « prête pour la vitrine » : mise en ligne (accord et secrets du propriétaire), essai sur l'hébergement, kit commercial.
+- Reste à faire avant « prête pour la vitrine » : mise en ligne par le propriétaire (`docs/MISE-EN-LIGNE.md`) et essai sur l'hébergement.

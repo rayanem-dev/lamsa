@@ -1,0 +1,35 @@
+# Toutes les suites de tests sur une base MariaDB jetable. Aucun secret, aucun déploiement.
+name: Tests
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: mariadb:11
+        env: { MARIADB_ROOT_PASSWORD: essai-ci, MARIADB_DATABASE: lamsa_test }
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      LAMSA_DB_DSN: mysql:host=127.0.0.1;port=3306;dbname=lamsa_test;charset=utf8mb4
+      LAMSA_DB_USER: root
+      LAMSA_DB_PASS: essai-ci # base jetable du job, ce n'est pas un secret
+      LAMSA_BASE_PROPRE: lamsa_propre
+      RAZ: mysql -h127.0.0.1 -uroot -pessai-ci -e 'DROP DATABASE IF EXISTS lamsa_test; CREATE DATABASE lamsa_test; DROP DATABASE IF EXISTS lamsa_propre; CREATE DATABASE lamsa_propre'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, curl, mbstring, openssl, zip', coverage: none }
+      - name: Navigateur et polices
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq fonts-noto-core mysql-client > /dev/null
+          npm i --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: sh tests/tout.sh
