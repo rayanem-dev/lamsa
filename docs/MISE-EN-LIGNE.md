@@ -32,7 +32,7 @@ read -rsp "INSTALL_KEY : " CLE; echo; read -rp "Identifiant éditeur : " ID; rea
 curl -sS https://lamsa.jawladev.com/installer.php --data-urlencode "cle=$CLE" --data-urlencode "identifiant=$ID" --data-urlencode "mdp=$MDP"
 ```
 
-Puis `https://lamsa.jawladev.com/admin.html` : créer les salons. Faites-le avant toute nouvelle publication (la sauvegarde préalable exige une application installée).
+Puis `https://lamsa.jawladev.com/admin.html` : créer les salons. Tant que l'application n'est pas installée, la publication passe sans sauvegarde préalable (avertissement).
 
 ## 5. Rappels automatiques
 Tâche planifiée cPanel, toutes les heures : `php /home/<compte>/<dossier du site>/cron.php`.
