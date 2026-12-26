@@ -16,11 +16,13 @@ jobs:
         env:
           FTP_DIR: ${{ vars.FTP_DIR }}
           DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
           JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
           BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
         run: |
-          for v in FTP_DIR DB_NAME; do [ -n "${!v}" ] || { echo "::error::$v est vide"; exit 1; }; done
+          for v in FTP_DIR DB_NAME DB_USER DB_PASSWORD; do [ -n "${!v}" ] || { echo "::error::$v est vide"; exit 1; }; done
           [ ${#INSTALL_KEY} -ge 16 ] || { echo "::error::INSTALL_KEY : 16 caractères au moins"; exit 1; }
           [ ${#JAWLA_ADMIN_KEY} -ge 32 ] || { echo "::error::JAWLA_ADMIN_KEY : 32 caractères au moins"; exit 1; }
           [ ${#BACKUP_KEY} -ge 32 ] || { echo "::error::BACKUP_KEY : 32 caractères au moins"; exit 1; }
