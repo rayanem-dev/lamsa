@@ -4,7 +4,7 @@ name: Android (APK d'essai)
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['android/**', '.github/workflows/android-essai.yml']
+    paths: ['android/**', '.github/workflows/android-essai.yml', 'tools/android-lancement.sh']
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
@@ -36,5 +36,16 @@ jobs:
           sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
           for i in 1 2 3 4; do ./gradlew --no-daemon -q assembleDebug && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
           cp app/build/outputs/apk/debug/app-debug.apk ../lamsa-essai.apk
+      - name: Autoriser KVM pour l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Lancer l'APK sur un émulateur Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: sh tools/android-lancement.sh lamsa-essai.apk
       - uses: actions/upload-artifact@v4
         with: { name: lamsa-apk-essai, path: lamsa-essai.apk, retention-days: 14 }
