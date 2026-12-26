@@ -2,7 +2,13 @@ name: Publier sur lamsa.jawladev.com (FTPS)
 # Lancement MANUEL uniquement (rien n'est publié sans l'accord du propriétaire).
 # Secrets : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, INSTALL_KEY, JAWLA_ADMIN_KEY, BACKUP_KEY, CRON_KEY (facultatif : appel de cron.php par le web)
 # Variable : FTP_DIR (obligatoire, dossier web du sous-domaine).
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      sans_sauvegarde:
+        description: "Publier sans sauvegarde préalable (seulement si la sauvegarde est elle-même en panne)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -48,6 +54,7 @@ jobs:
             "cron_key" => (string) getenv("CRON_KEY"), "jawla_admin_key" => getenv("JAWLA_ADMIN_KEY"), "backup_key" => getenv("BACKUP_KEY"),
             "app_url" => "https://lamsa.jawladev.com", "mail_from" => "lamsa@jawladev.com"], true) . ";\n");'
       - name: Sauvegarde avant déploiement
+        if: ${{ !inputs.sans_sauvegarde }}
         env:
           JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
         run: node tools/sauvegarde-avant.js

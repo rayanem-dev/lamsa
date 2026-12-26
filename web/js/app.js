@@ -1,5 +1,5 @@
 'use strict';
-var VERSION = '2026.12.25.1';
+var VERSION = '2026.12.26.1';
 var jeton = localStorage.getItem('lamsa_jeton') || '';
 var moi = null;
 var vue = document.getElementById('vue');
