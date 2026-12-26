@@ -19,7 +19,7 @@ final class JawlaAdmin {
     /** @return array{0:int,1:?string} code HTTP et corps JSON (null = corps vide) */
     public static function repondre(string $methode, string $chemin, array $serveur, string $corps, ?string $cle, ?int $maintenant = null, ?string $dossier = null): array {
         $now = $maintenant ?? time();
-        $dossier = $dossier ?? rtrim((string)conf('data_dir'), '/') . '/jawla-admin';
+        $dossier = $dossier ?? Store::dossierDonnees() . '/jawla-admin';   // Lamsa : config.php publié ne fixe pas data_dir
         if ($cle === null || strlen($cle) < 32) return [503, null];                       // sans clé configurée : rien ne répond
         if (!self::https($serveur) && !conf('jawla_admin_http')) return [403, null];       // HTTPS seulement
         if (!self::dossier($dossier)) return [503, null];

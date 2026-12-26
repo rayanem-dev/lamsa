@@ -22,7 +22,7 @@ Aucune valeur ci-dessous ne va dans le dépôt ni dans une conversation.
 Variable (onglet « Variables ») : `FTP_DIR`, le dossier web du sous-domaine, terminé par `/`.
 
 ## 3. Publier
-Actions → « Publier sur lamsa.jawladev.com (FTPS) » → Run workflow. Le workflow sauvegarde, envoie, puis vérifie `index.html`, la fermeture de `src/` et la réponse de l'API.
+Actions → « Publier sur lamsa.jawladev.com (FTPS) » → Run workflow. Le workflow sauvegarde, envoie, puis vérifie `index.html` (case « sans sauvegarde » : seulement si la sauvegarde est elle-même en panne), , la fermeture de `src/` et la réponse de l'API.
 
 ## 4. Installer (juste après la première publication, une seule fois)
 Depuis votre ordinateur (la commande demande les valeurs sans les afficher) :
