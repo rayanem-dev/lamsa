@@ -11,7 +11,7 @@ assert.strictEqual(t.themeColor.toLowerCase(), JSON.parse(lire('web/manifest.jso
 assert(!/github\.io|raw\.githubusercontent|pompa/i.test(JSON.stringify(t)));
 assert(!fs.readdirSync(path.join(R, 'android')).some(f => /\.(keystore|jks|p12|pfx)$/i.test(f)));
 assert.strictEqual(t.enableSiteSettingsShortcut, true);
-assert.strictEqual(generer('# vide\n'), null);
+assert.deepStrictEqual(generer('# vide\n'), []);
 assert.throws(() => generer('AB:CD'));
 assert.strictEqual(generer(Array(32).fill('0a').join(':'))[0].target.package_name, 'com.jawladev.lamsa');
 console.log('Android : tout passe.');

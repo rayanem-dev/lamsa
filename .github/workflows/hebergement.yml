@@ -76,6 +76,7 @@ jobs:
           code() { curl -sS -o /dev/null -w '%{http_code}' --retry 3 --max-time 30 "$@"; }
           [ "$(code "$base/index.html")" = 200 ] || { echo "::error::index.html ne répond pas 200"; exit 1; }
           [ "$(code "$base/src/config.php")" = 403 ] || { echo "::error::src/ n'est pas fermé (403 attendu)"; exit 1; }
+          [ "$(code "$base/.well-known/assetlinks.json")" = 200 ] || { echo "::error::assetlinks.json ne répond pas 200"; exit 1; }
           # PHP doit répondre du JSON (un 500 vide signale un code privé introuvable ou une erreur PHP).
           r=$(curl -sS --retry 3 --max-time 30 -H 'Content-Type: application/json' -d '{"action":"public_info","salon":"verif"}' "$base/api.php")
           echo "$r" | grep -q '"ok":false' || { echo "::error::api.php ne répond pas : $r"; exit 1; }
